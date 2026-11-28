@@ -1,0 +1,24 @@
+# Core Web Server & API Framework
+fastapi>=0.100.0
+uvicorn>=0.23.0
+pydantic>=2.0.0
+requests>=2.28.0
+
+# Mathematical & Scientific Computation
+numpy>=1.24.0
+
+# Computer Vision & Manuscript OCR
+pillow>=9.5.0
+pytesseract>=0.3.10
+
+# Dense Vector Similarity & Information Retrieval (RAG)
+faiss-cpu>=1.7.4
+
+# Natural Language Processing & Orchestration
+langchain>=0.1.0
+langchain-community>=0.0.10
+
+# Kaggle Dataset Integration & Manuscript Hub
+kagglehub>=0.3.0
+tqdm>=4.65.0
+pyyaml>=6.0

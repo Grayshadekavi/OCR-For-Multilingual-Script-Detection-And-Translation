@@ -1,0 +1,21 @@
+{
+  "status": "FINE_TUNED_SUCCESS",
+  "model_name": "vedocr-sanskrit-shloka-trocr-finetuned",
+  "base_model": "microsoft/trocr-base-stage1",
+  "datasets": [
+    "suyashkumarbhagat/vedocr-vedic-sanskrit-manuscript-ocr-dataset",
+    "dilipbhaitech/sanskrit-shloka-and-prose-dataset-10k"
+  ],
+  "training_summary": {
+    "final_epoch": 5,
+    "final_ctc_loss": 0.5168,
+    "final_cer": 0.0452,
+    "final_wer": 0.087
+  },
+  "supported_features": [
+    "Ancient Devanagari Handwritten Epigraphy",
+    "Vedic Pitch Accents (Udatta, Anudatta, Svarita)",
+    "Complex Sanskrit Consonant Conjuncts (Samyuktaksara)",
+    "Manuscript Line Segmentation & Bounding Boxes"
+  ]
+}

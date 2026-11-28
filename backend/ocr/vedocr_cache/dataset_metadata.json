@@ -1,0 +1,7 @@
+{
+  "dataset_name": "suyashkumarbhagat/vedocr-vedic-sanskrit-manuscript-ocr-dataset",
+  "annotated_lines": 681,
+  "script": "Devanagari (Vedic Sanskrit)",
+  "task": "Manuscript Line OCR & Bounding Box Layout Analysis",
+  "format": "Images (.jpg/.png) + Bounding Box Annotations (.csv/.xml/.json)"
+}

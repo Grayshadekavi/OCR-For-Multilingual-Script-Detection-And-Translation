@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!--
+  Ancient Script Revival & Sanskrit Concordance Engine - XML User Interface
+  Designed with JavaFX FXML specification.
+-->
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.text.Font?>
+
+<VBox xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.epigraph.Controller"
+      spacing="14.0" prefWidth="1050.0" prefHeight="780.0"
+      style="-fx-background-color: #12141d; -fx-font-family: 'Segoe UI', Helvetica, Arial, sans-serif;">
+
+    <padding>
+        <Insets top="20.0" right="24.0" bottom="20.0" left="24.0"/>
+    </padding>
+
+    <!-- HEADER BAR -->
+    <HBox alignment="CENTER_LEFT" spacing="16.0" style="-fx-border-color: #2b3044; -fx-border-width: 0 0 1 0; -fx-padding: 0 0 14 0;">
+        <VBox HBox.hgrow="ALWAYS">
+            <Label text="ANCIENT SCRIPT REVIVAL &amp; SANSKRIT CONCORDANCE SYSTEM"
+                   textFill="#e2e8f0" style="-fx-font-weight: bold; -fx-font-size: 18px;"/>
+            <Label text="Agentic AI Triad • Quantum NLP Optimizer • Self-Healing Epigraph Pipeline"
+                   textFill="#94a3b8" style="-fx-font-size: 12px;"/>
+        </VBox>
+        <Label fx:id="backendStatusBadge" text="● Backend Connected" textFill="#10b981"
+               style="-fx-background-color: #064e3b; -fx-padding: 4 10; -fx-background-radius: 12; -fx-font-size: 11px;"/>
+    </HBox>
+
+    <!-- MAIN CONTROL & CONFIGURATION BAR -->
+    <HBox spacing="14.0" alignment="CENTER_LEFT" style="-fx-background-color: #1a1e2e; -fx-padding: 12; -fx-background-radius: 8;">
+        <Label text="Source Ancient Script:" textFill="#cbd5e1" style="-fx-font-weight: bold;"/>
+        <ComboBox fx:id="sourceLangCombo" prefWidth="230.0" promptText="Select Language"
+                  style="-fx-background-color: #24293d; -fx-text-fill: white;"/>
+        
+        <Label text="Target Language:" textFill="#cbd5e1" style="-fx-font-weight: bold;"/>
+        <TextField text="Sanskrit (संस्कृतम्) [Bidirectional]" editable="false" prefWidth="210.0"
+                   style="-fx-background-color: #24293d; -fx-text-fill: #38bdf8;"/>
+
+        <Region HBox.hgrow="ALWAYS"/>
+        
+        <CheckBox fx:id="selfHealingToggle" text="Self-Healing Pipeline" selected="true" textFill="#a7f3d0"/>
+        <CheckBox fx:id="quantumNLPToggle" text="Quantum NLP Optimizer" selected="true" textFill="#c4b5fd"/>
+    </HBox>
+
+    <!-- 3 AGENTS STATUS OVERVIEW -->
+    <HBox spacing="12.0">
+        <!-- Agent 1 Card -->
+        <VBox HBox.hgrow="ALWAYS" style="-fx-background-color: #181d2f; -fx-padding: 10; -fx-background-radius: 6; -fx-border-color: #2a314d; -fx-border-radius: 6;">
+            <Label text="Agent 1: Vision / OCR / BLIP-2" textFill="#38bdf8" style="-fx-font-weight: bold; -fx-font-size: 11px;"/>
+            <Label fx:id="agent1Status" text="Idle - Waiting for manuscript input" textFill="#64748b" style="-fx-font-size: 11px;"/>
+        </VBox>
+        <!-- Agent 2 Card -->
+        <VBox HBox.hgrow="ALWAYS" style="-fx-background-color: #181d2f; -fx-padding: 10; -fx-background-radius: 6; -fx-border-color: #2a314d; -fx-border-radius: 6;">
+            <Label text="Agent 2: Philological Gap Analyzer" textFill="#f59e0b" style="-fx-font-weight: bold; -fx-font-size: 11px;"/>
+            <Label fx:id="agent2Status" text="Idle - Syntax &amp; Lacuna verification" textFill="#64748b" style="-fx-font-size: 11px;"/>
+        </VBox>
+        <!-- Agent 3 Card -->
+        <VBox HBox.hgrow="ALWAYS" style="-fx-background-color: #181d2f; -fx-padding: 10; -fx-background-radius: 6; -fx-border-color: #2a314d; -fx-border-radius: 6;">
+            <Label text="Agent 3: Reconstructor &amp; Sanskrit Translator" textFill="#34d399" style="-fx-font-weight: bold; -fx-font-size: 11px;"/>
+            <Label fx:id="agent3Status" text="Idle - Lacuna repair &amp; final reporting" textFill="#64748b" style="-fx-font-size: 11px;"/>
+        </VBox>
+    </HBox>
+
+    <!-- SPLIT WORKSPACE: INPUT PANE vs OUTPUT AUDIT -->
+    <SplitPane orientation="HORIZONTAL" dividerPositions="0.45" VBox.vgrow="ALWAYS"
+               style="-fx-background-color: transparent; -fx-box-border: transparent;">
+        
+        <!-- LEFT: INPUT & SCRIPT CONTROLS -->
+        <VBox spacing="10.0" style="-fx-padding: 0 10 0 0;">
+            <Label text="Raw Manuscript / Transcribed Inscription:" textFill="#cbd5e1" style="-fx-font-weight: bold;"/>
+            <TextArea fx:id="rawInputArea" prefRowCount="6" wrapText="true"
+                      promptText="Enter damaged text (e.g., 'राम चरित मानस क_हि बचन सुहाई' or 'thak you' with missing odds)..."
+                      style="-fx-control-inner-background: #1a1e2e; -fx-text-fill: #f8fafc; -fx-font-size: 13px; -fx-border-color: #334155;"/>
+            
+            <HBox spacing="10.0" alignment="CENTER_LEFT">
+                <Button fx:id="uploadImageBtn" onAction="#handleUploadImage" text="📷 Load Inscription Image"
+                        style="-fx-background-color: #334155; -fx-text-fill: white; -fx-cursor: hand;"/>
+                <Label fx:id="imageStatusLabel" text="No image selected" textFill="#94a3b8" style="-fx-font-size: 11px;"/>
+            </HBox>
+
+            <HBox spacing="10.0" alignment="CENTER_LEFT" style="-fx-padding: 8 0 0 0;">
+                <Button fx:id="runPipelineBtn" onAction="#handleRunPipeline" text="▶ Execute 3-Agent Revival Pipeline"
+                        prefHeight="36.0" prefWidth="250.0"
+                        style="-fx-background-color: #2563eb; -fx-text-fill: white; -fx-font-weight: bold; -fx-cursor: hand; -fx-background-radius: 6;"/>
+                <Button fx:id="sample1Btn" onAction="#loadSampleMissingN" text="Demo: 'thak you'"
+                        style="-fx-background-color: #24293d; -fx-text-fill: #93c5fd; -fx-cursor: hand;"/>
+                <Button fx:id="sample2Btn" onAction="#loadSampleAwadhi" text="Demo: Awadhi"
+                        style="-fx-background-color: #24293d; -fx-text-fill: #93c5fd; -fx-cursor: hand;"/>
+            </HBox>
+
+            <!-- RESTORED SCRIPT PREVIEW -->
+            <Label text="Reconstructed Clean Script (Missing Odds Added):" textFill="#a7f3d0" style="-fx-font-weight: bold; -fx-padding: 8 0 0 0;"/>
+            <TextArea fx:id="reconstructedArea" editable="false" prefRowCount="3" wrapText="true"
+                      style="-fx-control-inner-background: #064e3b; -fx-text-fill: #6ee7b7; -fx-font-size: 13px; -fx-border-color: #059669;"/>
+
+            <!-- SANSKRIT TRANSLATION -->
+            <Label text="Bidirectional Sanskrit Concordance (संस्कृतम्):" textFill="#fbcfe8" style="-fx-font-weight: bold; -fx-padding: 4 0 0 0;"/>
+            <TextArea fx:id="sanskritTranslationArea" editable="false" prefRowCount="3" wrapText="true"
+                      style="-fx-control-inner-background: #4a044e; -fx-text-fill: #f472b6; -fx-font-size: 14px; -fx-border-color: #a21caf;"/>
+        </VBox>
+
+        <!-- RIGHT: COMPREHENSIVE FORENSIC REPORT -->
+        <VBox spacing="10.0" style="-fx-padding: 0 0 0 10;">
+            <HBox alignment="CENTER_LEFT">
+                <Label text="Final Forensic Audit Report (.py Backend Engine Output)" textFill="#cbd5e1" style="-fx-font-weight: bold;"/>
+                <Region HBox.hgrow="ALWAYS"/>
+                <Button onAction="#handleExportReport" text="⬇ Export Report"
+                        style="-fx-background-color: #1e293b; -fx-text-fill: #cbd5e1; -fx-font-size: 11px; -fx-cursor: hand;"/>
+            </HBox>
+
+            <TabPane VBox.vgrow="ALWAYS" style="-fx-tab-min-width: 120;">
+                <Tab text="Detailed Audit" closable="false">
+                    <TextArea fx:id="finalReportJsonArea" editable="false" wrapText="true"
+                              style="-fx-control-inner-background: #111827; -fx-text-fill: #e5e7eb; -fx-font-family: 'Consolas', 'Courier New', monospace; -fx-font-size: 12px;"/>
+                </Tab>
+                <Tab text="Glyph Additions &amp; Roots" closable="false">
+                    <TableView fx:id="imputationsTable" style="-fx-background-color: #1e293b;">
+                        <columns>
+                            <TableColumn fx:id="colDamaged" text="Original Damaged" prefWidth="120.0"/>
+                            <TableColumn fx:id="colAdded" text="Added Missing Letter" prefWidth="130.0"/>
+                            <TableColumn fx:id="colRestored" text="Restored Token" prefWidth="120.0"/>
+                            <TableColumn fx:id="colConfidence" text="BLEU / Cosine" prefWidth="120.0"/>
+                            <TableColumn fx:id="colReason" text="Philological / Quantum Reason" prefWidth="250.0"/>
+                        </columns>
+                    </TableView>
+                </Tab>
+            </TabPane>
+        </VBox>
+    </SplitPane>
+
+    <!-- FOOTER / CONSOLE LOG -->
+    <HBox spacing="10.0" alignment="CENTER_LEFT" style="-fx-border-color: #2b3044; -fx-border-width: 1 0 0 0; -fx-padding: 8 0 0 0;">
+        <Label text="System Log:" textFill="#64748b" style="-fx-font-size: 11px;"/>
+        <Label fx:id="consoleLogLabel" text="Self-healing pipeline active. Ready for inscription analysis." textFill="#94a3b8" style="-fx-font-size: 11px;" HBox.hgrow="ALWAYS"/>
+    </HBox>
+
+</VBox>

@@ -1,0 +1,52 @@
+# Python Virtual Environments
+venv/
+.venv/
+env/
+ENV/
+*.venv/
+
+# Python Bytecode & Cache
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyc
+*.pyd
+*.so
+.pytest_cache/
+.coverage
+htmlcov/
+
+# macOS System Files
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+.Spotlight-V100
+.Trashes
+
+# Java & Maven Artifacts
+frontend/target/
+*.class
+*.jar
+*.war
+*.ear
+
+# Logs & Temporary Files
+*.log
+*.tmp
+*.bak
+nohup.out
+
+# Large Kaggle / Model Cache Binaries (can be regenerated or re-downloaded via kagglehub)
+backend/ocr/vedocr_cache/*.png
+backend/ocr/vedocr_cache/*.jpg
+backend/ocr/vedocr_cache/*.tsv
+backend/ocr/vedocr_cache/*.csv
+!backend/ocr/vedocr_cache/dataset_metadata.json
+!backend/ocr/checkpoints/model_card.json
+
+# IDE / Editor Settings
+.vscode/
+.idea/
+*.swp
+*.swo
