@@ -191,17 +191,24 @@ class GapAnalyzerAgent:
 
                 if candidates:
                     top_cand = candidates[0]
-                    detected_anomalies.append({
-                        "type": "Missing Character(s)",
-                        "token": token,
-                        "clean_token": clean_token,
-                        "word_index": idx,
-                        "detected_issue": f"Missing character/lacuna in token '{clean_token}'",
-                        "confidence": top_cand["confidence"],
-                        "missing_letter": top_cand["missing_letter"],
-                        "hypothesized_target": top_cand["candidate"],
-                        "all_candidates": [c["candidate"] for c in candidates[:4]]
-                    })
+                    # For unmarked clean out-of-dataset words, only flag true typos (high similarity & small length delta)
+                    is_true_typo = (
+                        top_cand["confidence"] >= 0.78
+                        and abs(len(clean_token) - len(top_cand["candidate"])) <= 1
+                        and len(clean_token) >= 3
+                    )
+                    if has_marker or is_true_typo:
+                        detected_anomalies.append({
+                            "type": "Missing Character(s)",
+                            "token": token,
+                            "clean_token": clean_token,
+                            "word_index": idx,
+                            "detected_issue": f"Missing character/lacuna in token '{clean_token}'",
+                            "confidence": top_cand["confidence"],
+                            "missing_letter": top_cand["missing_letter"],
+                            "hypothesized_target": top_cand["candidate"],
+                            "all_candidates": [c["candidate"] for c in candidates[:4]]
+                        })
                 elif has_marker:
                     restored = re.sub(r'[_?*\[\]]', '', clean_token)
                     detected_anomalies.append({

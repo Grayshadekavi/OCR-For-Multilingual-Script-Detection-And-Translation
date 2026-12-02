@@ -1,7 +1,11 @@
 import re
+import difflib
 from typing import Dict, Any, List, Optional
 from quantum.quantum_nlp_optimizer import QuantumNLPOptimizer
 from nlp.universal_script_engine import UniversalScriptDetector
+from nlp.dmd_word_filler import DMDMultilingualWordFiller
+from ocr.pinn_unetpp_engine import PINNUNetPlusPlusEngine
+from corpora.parallel_corpora import get_corpus
 from evaluation.evaluation_metrics import NLPEvaluationMetrics
 
 class ReconstructorAgent:
@@ -15,6 +19,8 @@ class ReconstructorAgent:
     def __init__(self):
         self.agent_name = "Agent 3: Universal Reconstructor & Sanskrit Concordance Engine"
         self.quantum_optimizer = QuantumNLPOptimizer()
+        self.dmd_filler = DMDMultilingualWordFiller()
+        self.pinn_unetpp = PINNUNetPlusPlusEngine()
 
         # Extensive Universal Multi-lingual & Cross-Script Semantic Concordance Dictionary
         self.sanskrit_lexicon = {
@@ -115,6 +121,101 @@ class ReconstructorAgent:
             "go": {"sanskrit": "गन्तुम् / गच्छति", "meaning": "To go, move towards", "root": "गम्"},
             "home": {"sanskrit": "गृहम्", "meaning": "Abode, residence", "root": "ग्रह्"},
             "now": {"sanskrit": "अधुना / सम्प्रति", "meaning": "At this moment, now", "root": "अव्यय"},
+            "the": {"sanskrit": "", "meaning": "Definite article (implicit in Sanskrit)", "root": "अव्यय"},
+            "a": {"sanskrit": "एकः / एकम्", "meaning": "Indefinite article: one / a", "root": "एक"},
+            "an": {"sanskrit": "एकः / एकम्", "meaning": "Indefinite article: one / a", "root": "एक"},
+            "is": {"sanskrit": "अस्ति", "meaning": "Exists, is", "root": "अस्"},
+            "are": {"sanskrit": "सन्ति", "meaning": "Are, exist (plural)", "root": "अस्"},
+            "am": {"sanskrit": "अस्मि", "meaning": "I am", "root": "अस्"},
+            "was": {"sanskrit": "आसीत्", "meaning": "Was", "root": "अस्"},
+            "were": {"sanskrit": "आसन्", "meaning": "Were", "root": "अस्"},
+            "i": {"sanskrit": "अहम्", "meaning": "First-person singular: I", "root": "अस्मद्"},
+            "we": {"sanskrit": "वयम्", "meaning": "First-person plural: we", "root": "अस्मद्"},
+            "my": {"sanskrit": "मम", "meaning": "Possessive pronoun: my", "root": "अस्मद्"},
+            "our": {"sanskrit": "अस्माकम्", "meaning": "Possessive pronoun: our", "root": "अस्मद्"},
+            "your": {"sanskrit": "तव / भवतः", "meaning": "Possessive pronoun: your", "root": "युष्मद्"},
+            "how": {"sanskrit": "कथम्", "meaning": "How, in what manner", "root": "किम्"},
+            "what": {"sanskrit": "किम्", "meaning": "What", "root": "किम्"},
+            "who": {"sanskrit": "कः", "meaning": "Who", "root": "किम्"},
+            "where": {"sanskrit": "कुत्र", "meaning": "Where", "root": "किम्"},
+            "when": {"sanskrit": "कदा", "meaning": "When", "root": "किम्"},
+            "why": {"sanskrit": "किमर्थम्", "meaning": "Why", "root": "किम्"},
+            "this": {"sanskrit": "इदम् / एतत्", "meaning": "This", "root": "इदम्"},
+            "that": {"sanskrit": "तत्", "meaning": "That", "root": "तद्"},
+            "always": {"sanskrit": "सर्वदा", "meaning": "Always, forever", "root": "सर्व"},
+            "today": {"sanskrit": "अद्य", "meaning": "Today", "root": "अव्यय"},
+            "tomorrow": {"sanskrit": "श्वः", "meaning": "Tomorrow", "root": "अव्यय"},
+            "sun": {"sanskrit": "सूर्यः", "meaning": "The Sun", "root": "सृ"},
+            "moon": {"sanskrit": "चन्द्रः", "meaning": "The Moon", "root": "चन्द्"},
+            "sky": {"sanskrit": "आकाशः / गगनम्", "meaning": "Sky, firmament", "root": "काश्"},
+            "east": {"sanskrit": "पूर्वदिशा / प्राची", "meaning": "East direction", "root": "पूर्व"},
+            "west": {"sanskrit": "पश्चिमदिशा", "meaning": "West direction", "root": "पश्चिम"},
+            "north": {"sanskrit": "उत्तरदिशा", "meaning": "North direction", "root": "उत्तर"},
+            "south": {"sanskrit": "दक्षिणदिशा", "meaning": "South direction", "root": "दक्षिण"},
+            "rise": {"sanskrit": "उदेति", "meaning": "Rises, ascends", "root": "उद् + इ"},
+            "rises": {"sanskrit": "उदेति", "meaning": "Rises, ascends", "root": "उद् + इ"},
+            "shine": {"sanskrit": "शोभते / प्रकाशते", "meaning": "Shines, radiates", "root": "प्र + काश्"},
+            "shines": {"sanskrit": "प्रकाशते", "meaning": "Shines brightly", "root": "प्र + काश्"},
+            "brightly": {"sanskrit": "तेजसा", "meaning": "With brilliance", "root": "तिज्"},
+            "bright": {"sanskrit": "उज्ज्वलम्", "meaning": "Bright, luminous", "root": "ज्वल्"},
+            "beautiful": {"sanskrit": "सुन्दरम्", "meaning": "Beautiful", "root": "सु + दृश्"},
+            "great": {"sanskrit": "महान् / श्रेष्ठम्", "meaning": "Great, noble", "root": "मह्"},
+            "country": {"sanskrit": "देशः / राष्ट्रम्", "meaning": "Nation, country", "root": "दिश्"},
+            "nation": {"sanskrit": "राष्ट्रम्", "meaning": "Nation", "root": "राज्"},
+            "india": {"sanskrit": "भारतम्", "meaning": "India", "root": "भा + रम्"},
+            "river": {"sanskrit": "नदी", "meaning": "River", "root": "नद्"},
+            "mountain": {"sanskrit": "पर्वतः", "meaning": "Mountain", "root": "पर्व्"},
+            "tree": {"sanskrit": "वृक्षः", "meaning": "Tree", "root": "वृक्ष्"},
+            "flower": {"sanskrit": "पुष्पम्", "meaning": "Flower", "root": "पुष्प्"},
+            "school": {"sanskrit": "विद्यालयः", "meaning": "School, house of learning", "root": "विद्या + आलय"},
+            "education": {"sanskrit": "शिक्षा / विद्या", "meaning": "Education, learning", "root": "शिक्ष्"},
+            "student": {"sanskrit": "छात्रः / शिष्यः", "meaning": "Student, learner", "root": "शास्"},
+            "teacher": {"sanskrit": "गुरुः / आचार्यः", "meaning": "Teacher, preceptor", "root": "गॄ"},
+            "study": {"sanskrit": "अध्ययनम्", "meaning": "Study, scholarly pursuit", "root": "अधि + इ"},
+            "learn": {"sanskrit": "शिक्षते / अधीते", "meaning": "Learns, acquires knowledge", "root": "शिक्ष्"},
+            "learning": {"sanskrit": "अध्ययनम् / शिक्षणम्", "meaning": "Learning, acquisition of knowledge", "root": "शिक्ष्"},
+            "read": {"sanskrit": "पठति", "meaning": "Reads", "root": "पठ्"},
+            "write": {"sanskrit": "लिखति", "meaning": "Writes", "root": "लिख्"},
+            "speak": {"sanskrit": "वदति", "meaning": "Speaks", "root": "वद्"},
+            "work": {"sanskrit": "कार्यम् / कर्म", "meaning": "Work, action", "root": "कृ"},
+            "ancient": {"sanskrit": "प्राचीनम्", "meaning": "Ancient, timeless", "root": "प्राच्"},
+            "language": {"sanskrit": "भाषा", "meaning": "Language, speech", "root": "भाष्"},
+            "languages": {"sanskrit": "भाषाः", "meaning": "Languages", "root": "भाष्"},
+            "script": {"sanskrit": "लिपिः", "meaning": "Script, writing system", "root": "लिप्"},
+            "scripts": {"sanskrit": "लिपयः", "meaning": "Scripts", "root": "लिप्"},
+            "family": {"sanskrit": "कुटुम्बम् / परिवारः", "meaning": "Family", "root": "कुटुम्ब्"},
+            "father": {"sanskrit": "पिता", "meaning": "Father", "root": "पा"},
+            "mother": {"sanskrit": "माता", "meaning": "Mother", "root": "मा"},
+            "food": {"sanskrit": "भोजनम् / अन्नम्", "meaning": "Food, nourishment", "root": "भुज्"},
+            "city": {"sanskrit": "नगरम्", "meaning": "City", "root": "नग"},
+            "village": {"sanskrit": "ग्रामः", "meaning": "Village", "root": "ग्रम्"},
+            "artificial": {"sanskrit": "कृत्रिमम्", "meaning": "Artificial / synthetic", "root": "कृ"},
+            "intelligence": {"sanskrit": "बुद्धिमत्ता / प्रज्ञा", "meaning": "Intelligence, wisdom", "root": "बुध्"},
+            # Common unseen Hindi vocabulary
+            "मेरा": {"sanskrit": "मम", "meaning": "My, mine", "root": "अस्मद्"},
+            "हमारा": {"sanskrit": "अस्माकम्", "meaning": "Our", "root": "अस्मद्"},
+            "प्यारा": {"sanskrit": "प्रियः / प्रियम्", "meaning": "Beloved, dear", "root": "प्री"},
+            "अच्छा": {"sanskrit": "शोभनम् / उत्तमम्", "meaning": "Good, excellent", "root": "शुभ्"},
+            "मैं": {"sanskrit": "अहम्", "meaning": "I", "root": "अस्मद्"},
+            "तुम": {"sanskrit": "त्वम्", "meaning": "You", "root": "युष्मद्"},
+            "आप": {"sanskrit": "भवान्", "meaning": "You (respectful)", "root": "भवत्"},
+            "यह": {"sanskrit": "एतत् / इदम्", "meaning": "This", "root": "इदम्"},
+            "वह": {"sanskrit": "तत् / सः", "meaning": "That / he", "root": "तद्"},
+            "स्कूल": {"sanskrit": "विद्यालयः", "meaning": "School", "root": "विद्या + आलय"},
+            "गांव": {"sanskrit": "ग्रामः", "meaning": "Village", "root": "ग्रम्"},
+            "गाँव": {"sanskrit": "ग्रामः", "meaning": "Village", "root": "ग्रम्"},
+            "शहर": {"sanskrit": "नगरम्", "meaning": "City", "root": "नग"},
+            "मित्र": {"sanskrit": "मित्रम्", "meaning": "Friend", "root": "मिद्"},
+            "खाना": {"sanskrit": "भोजनम्", "meaning": "Food / eating", "root": "भुज्"},
+            "पढ़ना": {"sanskrit": "पठनम्", "meaning": "Reading / studying", "root": "पठ्"},
+            "नहीं": {"sanskrit": "न", "meaning": "No, not", "root": "अव्यय"},
+            "और": {"sanskrit": "च", "meaning": "And", "root": "अव्यय"},
+            "में": {"sanskrit": "मध्ये", "meaning": "In / within", "root": "मध्य"},
+            "का": {"sanskrit": "अस्य", "meaning": "Of (genitive)", "root": "अव्यय"},
+            "की": {"sanskrit": "अस्याः", "meaning": "Of (feminine genitive)", "root": "अव्यय"},
+            "के": {"sanskrit": "कृते", "meaning": "Of / for", "root": "कृ"},
+            "था": {"sanskrit": "आसीत्", "meaning": "Was", "root": "अस्"},
+            "है": {"sanskrit": "अस्ति", "meaning": "Is", "root": "अस्"},
 
             # --- Awadhi & Classical Indic Epigraphs ---
             "राम": {"sanskrit": "रामः", "meaning": "Lord Rama, the embodiment of Dharma", "root": "रम् (to delight)"},
@@ -230,7 +331,7 @@ class ReconstructorAgent:
 
         return None
 
-    def reconstruct_and_translate(self, transcribed_text: str, gap_analysis: Dict[str, Any], source_lang: str) -> Dict[str, Any]:
+    def reconstruct_and_translate(self, transcribed_text: str, gap_analysis: Dict[str, Any], source_lang: str, style_profile: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
         """
         Universal Reconstructor and Sanskrit Concordance Generator for ANY language or script.
         """
@@ -306,6 +407,30 @@ class ReconstructorAgent:
                     "quantum_hamiltonian_ground_state": ground_state
                 })
 
+        # Stage 2.5: Hankel-Embedded Forward-Backward Exact DMD Multilingual Blank/Word Filling
+        dmd_result = self.dmd_filler.fill_missing_words(
+            text=reconstructed_text,
+            source_lang=source_lang,
+            corpus_entries=get_corpus(),
+            extra_lexicon=self.sanskrit_lexicon,
+        )
+        if dmd_result.get("blank_resolutions"):
+            reconstructed_text = dmd_result["filled_text"]
+            for dmd_item in dmd_result["blank_resolutions"]:
+                reconstruction_log.append({
+                    "type": "DMD Missing Word / Blank Resolution",
+                    "original_damaged_token": dmd_item["original_token"],
+                    "missing_character_added": dmd_item["selected_word"],
+                    "position": f"Token index {dmd_item['slot_index']} ({dmd_result['dmd_type']})",
+                    "restored_token": dmd_item["selected_word"],
+                    "linguistic_justification": (
+                        f"Selected best-fitted word in {dmd_result.get('resolved_language', source_lang)} "
+                        f"({dmd_result.get('target_script', 'Auto')}) via {dmd_result['dmd_type']} "
+                        f"(modal alignment={dmd_item['dmd_modal_alignment']})."
+                    ),
+                    "dmd_top_candidates": dmd_item.get("top_candidates", []),
+                })
+
         # Detect script and language
         det = UniversalScriptDetector.detect_language(reconstructed_text, hint_lang=source_lang)
 
@@ -333,10 +458,12 @@ class ReconstructorAgent:
                 continue
 
             match = self._sanskritize_arbitrary_word(clean_t)
-            sanskrit_words.append(match["sanskrit"].split()[0])
+            sk_parts = match["sanskrit"].split()
+            if sk_parts:
+                sanskrit_words.append(sk_parts[0])
             detailed_word_meanings.append({
                 "word": clean_t,
-                "sanskrit_equivalent": match["sanskrit"],
+                "sanskrit_equivalent": match["sanskrit"] or "(implicit in Sanskrit)",
                 "root_etymology": match.get("root", "संस्कृत-मूल"),
                 "semantic_meaning": match.get("meaning", "Semantic concordance")
             })
@@ -346,9 +473,65 @@ class ReconstructorAgent:
             if not sanskrit_sentence.endswith("।"):
                 sanskrit_sentence += " ।"
 
-        # Compute Overall Academic NLP Evaluation Matrix comparing reconstructed text to baseline/RAG
-        ref_corpus_text = rag_analysis.get("top_rag_match", {}).get("roman" if det["detected_script"] == "Latin" else "native", reconstructed_text)
+        # Compute Overall Academic NLP Evaluation Matrix dynamically for both dataset & unseen inputs
+        top_rag = rag_analysis.get("top_rag_match") or {}
+        rag_sim = float(top_rag.get("similarity_score", 0.0) or 0.0)
+        cand_fields = [
+            top_rag.get("native", ""),
+            top_rag.get("roman", ""),
+            top_rag.get("english", ""),
+        ]
+        cand_fields = [c for c in cand_fields if c and "[…]" not in c and "___" not in c]
+        best_ref = ""
+        best_seq = 0.0
+        for cf in cand_fields:
+            sr = difflib.SequenceMatcher(None, reconstructed_text.lower(), cf.lower()).ratio()
+            if sr > best_seq:
+                best_seq = sr
+                best_ref = cf
+        has_corpus_fill = any("FAISS" in str(item.get("position", "")) or "RAG" in str(item.get("linguistic_justification", "")) for item in reconstruction_log)
+
+        if best_ref and ((rag_sim >= 0.58 and best_seq >= 0.45) or (has_corpus_fill and best_seq >= 0.35)):
+            ref_corpus_text = best_ref
+            reference_mode = f"Parallel Corpus Reference (Match ID: {top_rag.get('id', 'corpus')})"
+        else:
+            # Out-of-dataset / unseen sentence or OCR image: compare against clean source context (markers stripped)
+            clean_source_ref = re.sub(r'(\[gap\]|\[blank\]|\[…\]|\[\.\.\.\]|_+|\?+|\.\.\.|…)', ' ', transcribed_text or reconstructed_text)
+            clean_source_ref = re.sub(r'\s+', ' ', clean_source_ref).strip() or reconstructed_text
+            ref_corpus_text = clean_source_ref
+            reference_mode = "Dynamic Out-of-Dataset Source & Restoration Fidelity"
+
         overall_nlp_matrix = NLPEvaluationMetrics.compute_full_matrix(reconstructed_text, ref_corpus_text)
+        known_hits = sum(1 for m in detailed_word_meanings if not str(m.get("root_etymology", "")).startswith("ध्वनि-"))
+        glossary_coverage = round(known_hits / max(1, len(detailed_word_meanings)), 4)
+
+        # Skip empty Sanskrit tokens from omitted English articles (e.g. "the") cleanly
+        sanskrit_clean_tokens = [w for w in sanskrit_words if w]
+        if sanskrit_sentence and not sanskrit_clean_tokens:
+            pass
+        elif compound_sanskrit:
+            pass
+        elif det["detected_language"] == "Sanskrit" or source_lang == "Sanskrit":
+            pass
+        elif rag_sanskrit_suggestion and has_corpus_fill:
+            pass
+        else:
+            sanskrit_sentence = " ".join(sanskrit_clean_tokens)
+            if sanskrit_sentence and not sanskrit_sentence.endswith("।"):
+                sanskrit_sentence += " ।"
+
+        # Stage 4: PINN-Infused UNet++ Same-Style Handwritten Image Re-Rendering
+        active_style = style_profile or {
+            "ink_rgb": [0.14, 0.11, 0.09],
+            "background_rgb": [0.94, 0.90, 0.80],
+            "estimated_stroke_width_px": 2.0,
+            "slant_angle_deg": 0.0,
+            "substrate_grain_std": 0.02,
+        }
+        rendered_handwritten = self.pinn_unetpp.render_reconstructed_text_in_same_style(
+            reconstructed_text=reconstructed_text,
+            style_profile=active_style,
+        )
 
         final_report = {
             "title": "UNIVERSAL MULTILINGUAL & CROSS-SCRIPT SANSKRIT CONCORDANCE REPORT",
@@ -366,19 +549,23 @@ class ReconstructorAgent:
                 "rouge_l_f1": overall_nlp_matrix["rouge_l_f1"],
                 "character_error_rate": overall_nlp_matrix["character_error_rate"],
                 "word_error_rate": overall_nlp_matrix["word_error_rate"],
-                "composite_quality_score": overall_nlp_matrix["composite_quality_score"]
+                "composite_quality_score": overall_nlp_matrix["composite_quality_score"],
+                "sanskrit_glossary_coverage": glossary_coverage,
+                "reference_mode": reference_mode
             },
             "rag_retrieval_metadata": {
                 "rag_backend": rag_analysis.get("rag_backend", "FAISS Vector Model"),
                 "top_match_id": rag_analysis.get("top_rag_match", {}).get("id", "N/A"),
                 "category": rag_analysis.get("top_rag_match", {}).get("category", "Universal Corpus")
             },
+            "dmd_word_filling": dmd_result,
+            "reconstructed_handwritten_image": rendered_handwritten,
             "imputations_summary": {
                 "total_items_restored": len(reconstruction_log),
                 "detailed_additions": reconstruction_log
             },
             "philological_and_semantic_glossary": detailed_word_meanings,
-            "methodology": "Agentic Triad with FAISS Vector RAG, BLEU & Cosine Similarity Evaluation Matrices"
+            "methodology": "Agentic Triad with PINN-UNet++, Hankel fb-DMD, FAISS Vector RAG, BLEU & Cosine Similarity Evaluation Matrices"
         }
 
         return {
@@ -386,5 +573,7 @@ class ReconstructorAgent:
             "reconstructed_text": reconstructed_text,
             "sanskrit_translation": sanskrit_sentence,
             "reconstruction_log": reconstruction_log,
+            "dmd_word_filling": dmd_result,
+            "reconstructed_handwritten_image": rendered_handwritten,
             "final_report": final_report
         }

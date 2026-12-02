@@ -245,5 +245,149 @@
     "sanskrit": "Sanskrit Upanishad shloka peace इत्यस्य संस्कृत-समानार्थक-वाक्यम् ।",
     "english": "Linguistic concordance for: Sanskrit Upanishad shloka peace",
     "category": "High-level linguistic synthesized corpus"
+  },
+  {
+    "id": "kg_shloka_001",
+    "lang": "Sanskrit",
+    "native": "कर्मण्येवाधिकारस्ते मा फलेषु कदाचन। मा कर्मफलहेतुर्भूर्मा ते सङ्गोऽस्त्वकर्मणि॥",
+    "roman": "karmaṇyevādhikāraste mā phaleṣu kadācana | mā karmaphalaheturbhūrmā te saṅgo'stvakarmaṇi ||",
+    "sanskrit": "कर्मण्येवाधिकारस्ते मा फलेषु कदाचन ।",
+    "english": "You have a right to action alone, never to its fruits.",
+    "category": "Kaggle 10k: Shloka (Anushtubh) - Gita 2.47"
+  },
+  {
+    "id": "kg_shloka_002",
+    "lang": "Sanskrit",
+    "native": "यदा यदा हि धर्मस्य ग्लानिर्भवति भारत। अभ्युत्थानमधर्मस्य तदात्मानं सृजाम्यहम्॥",
+    "roman": "yadā yadā hi dharmasya glānirbhavati bhārata | abhyutthānamadharmasya tadātmānaṃ sṛjāmyaham ||",
+    "sanskrit": "यदा यदा हि धर्मस्य ग्लानिर्भवति भारत ।",
+    "english": "Whenever there is a decline in righteousness, I manifest myself.",
+    "category": "Kaggle 10k: Shloka (Anushtubh) - Gita 4.7"
+  },
+  {
+    "id": "kg_shloka_003",
+    "lang": "Sanskrit",
+    "native": "विद्या ददाति विनयं विनयाद्याति पात्रताम्। पात्रत्वाद्धनमाप्नोति धनाद्धर्मं ततः सुखम्॥",
+    "roman": "vidyā dadāti vinayaṃ vinayādyāti pātratām | pātratvāddhanamāpnoti dhanāddharmaṃ tataḥ sukham ||",
+    "sanskrit": "विद्या ददाति विनयं विनयाद्याति पात्रताम् ।",
+    "english": "Knowledge gives humility, from humility comes worthiness and true happiness.",
+    "category": "Kaggle 10k: Shloka (Hitopadesha)"
+  },
+  {
+    "id": "kg_prose_001",
+    "lang": "Sanskrit",
+    "native": "अस्ति समस्तप्रशस्तगुणगणालङ्कृतः त्रिभुवनैकतिलकः शूरवीरः राजा शूद्रको नाम। तस्य च सकलशास्त्रपारङ्गतः नीतिनिपुणः मन्त्री बभूव।",
+    "roman": "asti samastapraśastaguṇagaṇālaṅkṛtaḥ tribhuvanaikatilakaḥ śūravīraḥ rājā śūdrako nāma | tasya ca sakalaśāstrapāraṅgataḥ mantrī babhūva |",
+    "sanskrit": "अस्ति समस्तप्रशस्तगुणगणालङ्कृतः राजा शूद्रको नाम ।",
+    "english": "There was a king named Shudraka, supreme ornament of the three worlds.",
+    "category": "Kaggle 10k: Classical Prose (Kadambari Gadyam)"
+  },
+  {
+    "id": "kg_prose_002",
+    "lang": "Sanskrit",
+    "native": "अस्ति दक्षिणात्ये जनपदे महिलारोप्यं नाम नगरम्। तत्र सकलार्थिशास्त्रविशारदः अमरशक्तिर्नाम राजा बभूव।",
+    "roman": "asti dakṣiṇātye janapade mahilāropyaṃ nāma nagaram | tatra sakalārthiśāstraviśāradaḥ amaraśaktirnāma rājā babhūva |",
+    "sanskrit": "अस्ति दक्षिणात्ये जनपदे महिलारोप्यं नाम नगरम् ।",
+    "english": "In the southern regions was a city named Mahilaropya, ruled by King Amarashakti.",
+    "category": "Kaggle 10k: Classical Prose (Panchatantra)"
+  },
+  {
+    "id": "kg_web_harvest_1",
+    "lang": "Sanskrit",
+    "native": "10,000+ verified Sanskrit Shlokas & Prose for NLP research.",
+    "roman": "10000 verified sanskrit shlokas  prose for nlp research",
+    "sanskrit": "10,000+ verified Sanskrit Shlokas & Prose for NLP research. ।",
+    "english": "Scraped from Kaggle/Web Sanskrit source (10,000+ verified Sanskrit Shlokas & Prose for NLP research....)",
+    "category": "Kaggle 10k: Web Scraped Entry"
+  },
+  {
+    "id": "kg_web_harvest_2",
+    "lang": "Sanskrit",
+    "native": "遇见数据集收录的Sanskrit Shloka & Prose Dataset (10K+)，关于10,000+ verified Sanskrit Shlokas & Prose for NLP research。",
+    "roman": "遇见数据集收录的sanskrit shloka  prose dataset 10k关于10000 verified sanskrit shlokas  prose for nlp research",
+    "sanskrit": "遇见数据集收录的Sanskrit Shloka & Prose Dataset (10K+)，关于10,000+ verified Sanskrit Shlokas & Prose for NLP r ।",
+    "english": "Scraped from Kaggle/Web Sanskrit source (遇见数据集收录的Sanskrit Shloka & Prose Dataset (10K+)，关于10,000+ verified Sanskrit Shlok...)",
+    "category": "Kaggle 10k: Web Scraped Entry"
+  },
+  {
+    "id": "kg_web_harvest_3",
+    "lang": "Sanskrit",
+    "native": "We're on a journey to advance and democratize artificial intelligence through open source and open science.",
+    "roman": "were on a journey to advance and democratize artificial intelligence through open source and open science",
+    "sanskrit": "We're on a journey to advance and democratize artificial intelligence through open source and open s ।",
+    "english": "Scraped from Kaggle/Web Sanskrit source (We're on a journey to advance and democratize artificial intelligence through op...)",
+    "category": "Kaggle 10k: Web Scraped Entry"
+  },
+  {
+    "id": "kg_shloka_001",
+    "lang": "Sanskrit",
+    "native": "कर्मण्येवाधिकारस्ते मा फलेषु कदाचन। मा कर्मफलहेतुर्भूर्मा ते सङ्गोऽस्त्वकर्मणि॥",
+    "roman": "karmaṇyevādhikāraste mā phaleṣu kadācana | mā karmaphalaheturbhūrmā te saṅgo'stvakarmaṇi ||",
+    "sanskrit": "कर्मण्येवाधिकारस्ते मा फलेषु कदाचन ।",
+    "english": "You have a right to action alone, never to its fruits.",
+    "category": "Kaggle 10k: Shloka (Anushtubh) - Gita 2.47"
+  },
+  {
+    "id": "kg_shloka_002",
+    "lang": "Sanskrit",
+    "native": "यदा यदा हि धर्मस्य ग्लानिर्भवति भारत। अभ्युत्थानमधर्मस्य तदात्मानं सृजाम्यहम्॥",
+    "roman": "yadā yadā hi dharmasya glānirbhavati bhārata | abhyutthānamadharmasya tadātmānaṃ sṛjāmyaham ||",
+    "sanskrit": "यदा यदा हि धर्मस्य ग्लानिर्भवति भारत ।",
+    "english": "Whenever there is a decline in righteousness, I manifest myself.",
+    "category": "Kaggle 10k: Shloka (Anushtubh) - Gita 4.7"
+  },
+  {
+    "id": "kg_shloka_003",
+    "lang": "Sanskrit",
+    "native": "विद्या ददाति विनयं विनयाद्याति पात्रताम्। पात्रत्वाद्धनमाप्नोति धनाद्धर्मं ततः सुखम्॥",
+    "roman": "vidyā dadāti vinayaṃ vinayādyāti pātratām | pātratvāddhanamāpnoti dhanāddharmaṃ tataḥ sukham ||",
+    "sanskrit": "विद्या ददाति विनयं विनयाद्याति पात्रताम् ।",
+    "english": "Knowledge gives humility, from humility comes worthiness and true happiness.",
+    "category": "Kaggle 10k: Shloka (Hitopadesha)"
+  },
+  {
+    "id": "kg_prose_001",
+    "lang": "Sanskrit",
+    "native": "अस्ति समस्तप्रशस्तगुणगणालङ्कृतः त्रिभुवनैकतिलकः शूरवीरः राजा शूद्रको नाम। तस्य च सकलशास्त्रपारङ्गतः नीतिनिपुणः मन्त्री बभूव।",
+    "roman": "asti samastapraśastaguṇagaṇālaṅkṛtaḥ tribhuvanaikatilakaḥ śūravīraḥ rājā śūdrako nāma | tasya ca sakalaśāstrapāraṅgataḥ mantrī babhūva |",
+    "sanskrit": "अस्ति समस्तप्रशस्तगुणगणालङ्कृतः राजा शूद्रको नाम ।",
+    "english": "There was a king named Shudraka, supreme ornament of the three worlds.",
+    "category": "Kaggle 10k: Classical Prose (Kadambari Gadyam)"
+  },
+  {
+    "id": "kg_prose_002",
+    "lang": "Sanskrit",
+    "native": "अस्ति दक्षिणात्ये जनपदे महिलारोप्यं नाम नगरम्। तत्र सकलार्थिशास्त्रविशारदः अमरशक्तिर्नाम राजा बभूव।",
+    "roman": "asti dakṣiṇātye janapade mahilāropyaṃ nāma nagaram | tatra sakalārthiśāstraviśāradaḥ amaraśaktirnāma rājā babhūva |",
+    "sanskrit": "अस्ति दक्षिणात्ये जनपदे महिलारोप्यं नाम नगरम् ।",
+    "english": "In the southern regions was a city named Mahilaropya, ruled by King Amarashakti.",
+    "category": "Kaggle 10k: Classical Prose (Panchatantra)"
+  },
+  {
+    "id": "kg_web_harvest_1",
+    "lang": "Sanskrit",
+    "native": "10,000+ verified Sanskrit Shlokas & Prose for NLP research.",
+    "roman": "10000 verified sanskrit shlokas  prose for nlp research",
+    "sanskrit": "10,000+ verified Sanskrit Shlokas & Prose for NLP research. ।",
+    "english": "Scraped from Kaggle/Web Sanskrit source (10,000+ verified Sanskrit Shlokas & Prose for NLP research....)",
+    "category": "Kaggle 10k: Web Scraped Entry"
+  },
+  {
+    "id": "kg_web_harvest_2",
+    "lang": "Sanskrit",
+    "native": "遇见数据集收录的Sanskrit Shloka & Prose Dataset (10K+)，关于10,000+ verified Sanskrit Shlokas & Prose for NLP research。",
+    "roman": "遇见数据集收录的sanskrit shloka  prose dataset 10k关于10000 verified sanskrit shlokas  prose for nlp research",
+    "sanskrit": "遇见数据集收录的Sanskrit Shloka & Prose Dataset (10K+)，关于10,000+ verified Sanskrit Shlokas & Prose for NLP r ।",
+    "english": "Scraped from Kaggle/Web Sanskrit source (遇见数据集收录的Sanskrit Shloka & Prose Dataset (10K+)，关于10,000+ verified Sanskrit Shlok...)",
+    "category": "Kaggle 10k: Web Scraped Entry"
+  },
+  {
+    "id": "kg_web_harvest_3",
+    "lang": "Sanskrit",
+    "native": "Shlokam: A curated dataset of Sanskrit shlokas with English translations for NLP research, machine translation, and cultural heritage preservation.",
+    "roman": "shlokam a curated dataset of sanskrit shlokas with english translations for nlp research machine translation and cultural heritage preservation",
+    "sanskrit": "Shlokam: A curated dataset of Sanskrit shlokas with English translations for NLP research, machine t ।",
+    "english": "Scraped from Kaggle/Web Sanskrit source (Shlokam: A curated dataset of Sanskrit shlokas with English translations for NLP...)",
+    "category": "Kaggle 10k: Web Scraped Entry"
   }
 ]

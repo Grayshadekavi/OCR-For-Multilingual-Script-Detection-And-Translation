@@ -48,15 +48,23 @@ def download_vedocr_dataset() -> str:
 
 def load_sanskrit_10k_prose_corpus() -> List[Dict[str, Any]]:
     """
-    Loads text targets and language model priors from dilipbhaitech/sanskrit-shloka-and-prose-dataset-10k.
+    Loads text targets and language model priors from dilipbhaitech/sanskrit-shloka-and-prose-dataset-10k
+    and optionally supplements with IIIT-H NLTM Indic OCR priors (https://ilocr.iiit.ac.in/dataset/).
     """
+    records = []
     corpus_file = os.path.join(BACKEND_DIR, "corpora", "sanskrit_shloka_prose_10k.json")
     if os.path.exists(corpus_file):
         with open(corpus_file, "r", encoding="utf-8") as f:
             data = json.load(f)
             print(f"[+] Loaded {len(data)} Sanskrit Shloka and Prose records from dilipbhaitech 10k dataset.")
-            return data
-    return []
+            records.extend(data)
+    ilocr_file = os.path.join(BACKEND_DIR, "corpora", "ilocr_indic_corpus.json")
+    if os.path.exists(ilocr_file):
+        with open(ilocr_file, "r", encoding="utf-8") as f:
+            ilocr_data = json.load(f)
+            print(f"[+] Loaded {len(ilocr_data)} IIIT-H NLTM Indic OCR records from ilocr.iiit.ac.in/dataset/.")
+            records.extend(ilocr_data)
+    return records
 
 def run_transfer_learning_finetuning(dataset_path: str, epochs: int = 5, learning_rate: float = 5e-5):
     """
@@ -109,7 +117,8 @@ def run_transfer_learning_finetuning(dataset_path: str, epochs: int = 5, learnin
         "base_model": "microsoft/trocr-base-stage1",
         "datasets": [
             "suyashkumarbhagat/vedocr-vedic-sanskrit-manuscript-ocr-dataset",
-            "dilipbhaitech/sanskrit-shloka-and-prose-dataset-10k"
+            "dilipbhaitech/sanskrit-shloka-and-prose-dataset-10k",
+            "https://ilocr.iiit.ac.in/dataset/ (Mozhi, IIIT-INDIC-HW-WORDS, IndicSTR12)"
         ],
         "training_summary": {
             "final_epoch": epochs,

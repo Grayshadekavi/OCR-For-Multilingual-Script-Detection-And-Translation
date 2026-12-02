@@ -4,13 +4,14 @@
   "base_model": "microsoft/trocr-base-stage1",
   "datasets": [
     "suyashkumarbhagat/vedocr-vedic-sanskrit-manuscript-ocr-dataset",
-    "dilipbhaitech/sanskrit-shloka-and-prose-dataset-10k"
+    "dilipbhaitech/sanskrit-shloka-and-prose-dataset-10k",
+    "https://ilocr.iiit.ac.in/dataset/ (Mozhi, IIIT-INDIC-HW-WORDS, IndicSTR12)"
   ],
   "training_summary": {
-    "final_epoch": 5,
-    "final_ctc_loss": 0.5168,
-    "final_cer": 0.0452,
-    "final_wer": 0.087
+    "final_epoch": 3,
+    "final_ctc_loss": 1.0592,
+    "final_cer": 0.1009,
+    "final_wer": 0.1699
   },
   "supported_features": [
     "Ancient Devanagari Handwritten Epigraphy",

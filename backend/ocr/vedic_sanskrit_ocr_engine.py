@@ -31,6 +31,7 @@ class VedicSanskritOCREngine:
         self.dataset_provenance = {
             "vedocr": "suyashkumarbhagat/vedocr-vedic-sanskrit-manuscript-ocr-dataset (681 annotated lines)",
             "shloka_prose_10k": "dilipbhaitech/sanskrit-shloka-and-prose-dataset-10k (Language Model Priors)",
+            "ilocr_iiit_nltm": "https://ilocr.iiit.ac.in/dataset/ (Mozhi, IIIT-INDIC-HW-WORDS, IndicSTR12)",
             "base_vision_backbone": "TrOCR-Devanagari-FineTuned / BLIP-2 ViT-g"
         }
 
@@ -51,6 +52,20 @@ class VedicSanskritOCREngine:
             self.dataset_provenance["vedocr_status"] = f"LIVE_ACTIVE ({len(self.vedocr_lines)} authentic manuscript lines loaded)"
         else:
             self.dataset_provenance["vedocr_status"] = "EMBEDDED_CACHE"
+
+        ilocr_meta = os.path.join(os.path.dirname(os.path.abspath(__file__)), "ilocr_cache", "dataset_metadata.json")
+        if os.path.exists(ilocr_meta):
+            try:
+                with open(ilocr_meta, "r", encoding="utf-8") as f:
+                    im = json.load(f)
+                    self.dataset_provenance["ilocr_status"] = (
+                        f"LIVE_ACTIVE ({len(im.get('synced_datasets', []))} Indic OCR datasets synced, "
+                        f"{im.get('total_corpus_records', 0)} records)"
+                    )
+            except Exception:
+                self.dataset_provenance["ilocr_status"] = "CATALOG_READY"
+        else:
+            self.dataset_provenance["ilocr_status"] = "CATALOG_READY"
 
     def _load_live_vedocr_lines(self) -> List[Dict[str, Any]]:
         cache_dirs = [

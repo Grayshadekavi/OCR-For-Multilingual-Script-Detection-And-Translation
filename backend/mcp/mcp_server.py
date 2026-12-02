@@ -78,7 +78,8 @@ class EpigraphMCPServer:
                 return self.agent3.reconstruct_and_translate(
                     transcribed_text=arguments.get("transcribed_text", ""),
                     gap_analysis=arguments.get("gap_analysis", {}),
-                    source_lang=arguments.get("source_lang", "Awadhi")
+                    source_lang=arguments.get("source_lang", "Awadhi"),
+                    style_profile=arguments.get("style_profile")
                 )
             else:
                 raise ValueError(f"Unknown MCP tool: {tool_name}")

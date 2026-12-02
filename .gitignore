@@ -44,6 +44,8 @@ backend/ocr/vedocr_cache/*.tsv
 backend/ocr/vedocr_cache/*.csv
 !backend/ocr/vedocr_cache/dataset_metadata.json
 !backend/ocr/checkpoints/model_card.json
+backend/ocr/ilocr_cache/*.zip
+backend/ocr/macos_vision_ocr
 
 # IDE / Editor Settings
 .vscode/

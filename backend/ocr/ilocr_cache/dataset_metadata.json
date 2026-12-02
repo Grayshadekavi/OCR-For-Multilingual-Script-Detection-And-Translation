@@ -1,0 +1,452 @@
+{
+  "source_portal": "https://ilocr.iiit.ac.in/dataset/",
+  "project": "NLTM OCR Datasets (CVIT, IIIT Hyderabad)",
+  "catalog_total_datasets": 33,
+  "synced_datasets": [
+    {
+      "name": "IndicSTR12-Assamese",
+      "language": "Assamese",
+      "modality": "Scene Text",
+      "source_url": "https://ilocr.iiit.ac.in/public/scenetext/phase-0/v0.5/assamese/IndicSTR12/test.zip",
+      "gt_entries_parsed": 526,
+      "sentences_reconstructed": 0,
+      "vocab_words_extracted": 250,
+      "sample_images_cached": 3
+    },
+    {
+      "name": "IndicSTR12-Malayalam",
+      "language": "Malayalam",
+      "modality": "Scene Text",
+      "source_url": "https://ilocr.iiit.ac.in/public/scenetext/phase-0/v0.5/malayalam/IndicSTR12/test.zip",
+      "gt_entries_parsed": 326,
+      "sentences_reconstructed": 0,
+      "vocab_words_extracted": 250,
+      "sample_images_cached": 3
+    },
+    {
+      "name": "IndicSTR12-Oriya",
+      "language": "Oriya",
+      "modality": "Scene Text",
+      "source_url": "https://ilocr.iiit.ac.in/public/scenetext/phase-0/v0.5/oriya/IndicSTR12/test.zip",
+      "gt_entries_parsed": 893,
+      "sentences_reconstructed": 0,
+      "vocab_words_extracted": 250,
+      "sample_images_cached": 3
+    },
+    {
+      "name": "IndicSTR12-Urdu",
+      "language": "Urdu",
+      "modality": "Scene Text",
+      "source_url": "https://ilocr.iiit.ac.in/public/scenetext/phase-0/v0.5/urdu/IndicSTR12/test.zip",
+      "gt_entries_parsed": 344,
+      "sentences_reconstructed": 0,
+      "vocab_words_extracted": 250,
+      "sample_images_cached": 3
+    },
+    {
+      "name": "Mozhi-Hindi",
+      "language": "Hindi",
+      "modality": "Printed",
+      "source_url": "https://ilocr.iiit.ac.in/public/printed/phase-0/v0.5/hindi/akshara/val.zip",
+      "gt_entries_parsed": 10114,
+      "sentences_reconstructed": 45,
+      "vocab_words_extracted": 250,
+      "sample_images_cached": 3
+    },
+    {
+      "name": "IndicSTR12-Hindi",
+      "language": "Hindi",
+      "modality": "Scene Text",
+      "source_url": "https://ilocr.iiit.ac.in/public/scenetext/phase-0/v0.5/hindi/IndicSTR12/test.zip",
+      "gt_entries_parsed": 271,
+      "sentences_reconstructed": 0,
+      "vocab_words_extracted": 232,
+      "sample_images_cached": 3
+    },
+    {
+      "name": "IndicSTR12-Marathi",
+      "language": "Marathi",
+      "modality": "Scene Text",
+      "source_url": "https://ilocr.iiit.ac.in/public/scenetext/phase-0/v0.5/marathi/IndicSTR12/test.zip",
+      "gt_entries_parsed": 408,
+      "sentences_reconstructed": 0,
+      "vocab_words_extracted": 250,
+      "sample_images_cached": 3
+    },
+    {
+      "name": "IndicSTR12-Bengali",
+      "language": "Bengali",
+      "modality": "Scene Text",
+      "source_url": "https://ilocr.iiit.ac.in/public/scenetext/phase-0/v0.5/bengali/IndicSTR12/test.zip",
+      "gt_entries_parsed": 785,
+      "sentences_reconstructed": 0,
+      "vocab_words_extracted": 250,
+      "sample_images_cached": 3
+    },
+    {
+      "name": "IndicSTR12-Gujarati",
+      "language": "Gujarati",
+      "modality": "Scene Text",
+      "source_url": "https://ilocr.iiit.ac.in/public/scenetext/phase-0/v0.5/gujarati/IndicSTR12/test.zip",
+      "gt_entries_parsed": 490,
+      "sentences_reconstructed": 0,
+      "vocab_words_extracted": 250,
+      "sample_images_cached": 3
+    },
+    {
+      "name": "IndicSTR12-Punjabi",
+      "language": "Punjabi",
+      "modality": "Scene Text",
+      "source_url": "https://ilocr.iiit.ac.in/public/scenetext/phase-0/v0.5/punjabi/IndicSTR12/test.zip",
+      "gt_entries_parsed": 911,
+      "sentences_reconstructed": 0,
+      "vocab_words_extracted": 250,
+      "sample_images_cached": 3
+    },
+    {
+      "name": "IndicSTR12-Kannada",
+      "language": "Kannada",
+      "modality": "Scene Text",
+      "source_url": "https://ilocr.iiit.ac.in/public/scenetext/phase-0/v0.5/kannada/IndicSTR12/test.zip",
+      "gt_entries_parsed": 270,
+      "sentences_reconstructed": 0,
+      "vocab_words_extracted": 236,
+      "sample_images_cached": 3
+    },
+    {
+      "name": "IndicSTR12-Tamil",
+      "language": "Tamil",
+      "modality": "Scene Text",
+      "source_url": "https://ilocr.iiit.ac.in/public/scenetext/phase-0/v0.5/tamil/IndicSTR12/test.zip",
+      "gt_entries_parsed": 634,
+      "sentences_reconstructed": 0,
+      "vocab_words_extracted": 250,
+      "sample_images_cached": 3
+    },
+    {
+      "name": "IndicSTR12-Telugu",
+      "language": "Telugu",
+      "modality": "Scene Text",
+      "source_url": "https://ilocr.iiit.ac.in/public/scenetext/phase-0/v0.5/telugu/IndicSTR12/test.zip",
+      "gt_entries_parsed": 300,
+      "sentences_reconstructed": 0,
+      "vocab_words_extracted": 250,
+      "sample_images_cached": 3
+    }
+  ],
+  "total_corpus_records": 316,
+  "cached_samples": [
+    {
+      "dataset": "IndicSTR12-Assamese",
+      "language": "Assamese",
+      "script": "Bengali",
+      "modality": "Scene Text",
+      "ground_truth": "ধবে",
+      "sample_image_path": "ocr/ilocr_cache/samples/IndicSTR12-Assamese_1.jpeg"
+    },
+    {
+      "dataset": "IndicSTR12-Assamese",
+      "language": "Assamese",
+      "script": "Bengali",
+      "modality": "Scene Text",
+      "ground_truth": "গোস্বামীক",
+      "sample_image_path": "ocr/ilocr_cache/samples/IndicSTR12-Assamese_2.jpeg"
+    },
+    {
+      "dataset": "IndicSTR12-Assamese",
+      "language": "Assamese",
+      "script": "Bengali",
+      "modality": "Scene Text",
+      "ground_truth": "নকবা",
+      "sample_image_path": "ocr/ilocr_cache/samples/IndicSTR12-Assamese_3.jpeg"
+    },
+    {
+      "dataset": "IndicSTR12-Malayalam",
+      "language": "Malayalam",
+      "script": "Malayalam",
+      "modality": "Scene Text",
+      "ground_truth": "മെഡിക്കൽസ്",
+      "sample_image_path": "ocr/ilocr_cache/samples/IndicSTR12-Malayalam_1.jpeg"
+    },
+    {
+      "dataset": "IndicSTR12-Malayalam",
+      "language": "Malayalam",
+      "script": "Malayalam",
+      "modality": "Scene Text",
+      "ground_truth": "പ്രത്യേക",
+      "sample_image_path": "ocr/ilocr_cache/samples/IndicSTR12-Malayalam_2.jpeg"
+    },
+    {
+      "dataset": "IndicSTR12-Malayalam",
+      "language": "Malayalam",
+      "script": "Malayalam",
+      "modality": "Scene Text",
+      "ground_truth": "ലക്ഷം",
+      "sample_image_path": "ocr/ilocr_cache/samples/IndicSTR12-Malayalam_3.jpeg"
+    },
+    {
+      "dataset": "IndicSTR12-Oriya",
+      "language": "Oriya",
+      "script": "Oriya",
+      "modality": "Scene Text",
+      "ground_truth": "ସ୍ବାଗତଂ",
+      "sample_image_path": "ocr/ilocr_cache/samples/IndicSTR12-Oriya_1.jpeg"
+    },
+    {
+      "dataset": "IndicSTR12-Oriya",
+      "language": "Oriya",
+      "script": "Oriya",
+      "modality": "Scene Text",
+      "ground_truth": "ଆଇ",
+      "sample_image_path": "ocr/ilocr_cache/samples/IndicSTR12-Oriya_2.jpeg"
+    },
+    {
+      "dataset": "IndicSTR12-Oriya",
+      "language": "Oriya",
+      "script": "Oriya",
+      "modality": "Scene Text",
+      "ground_truth": "ରଙ୍ଗ ମିସ୍ତ୍ରୀ",
+      "sample_image_path": "ocr/ilocr_cache/samples/IndicSTR12-Oriya_3.jpeg"
+    },
+    {
+      "dataset": "IndicSTR12-Urdu",
+      "language": "Urdu",
+      "script": "Arabic/Persian/Urdu",
+      "modality": "Scene Text",
+      "ground_truth": "روڈ",
+      "sample_image_path": "ocr/ilocr_cache/samples/IndicSTR12-Urdu_1.jpeg"
+    },
+    {
+      "dataset": "IndicSTR12-Urdu",
+      "language": "Urdu",
+      "script": "Arabic/Persian/Urdu",
+      "modality": "Scene Text",
+      "ground_truth": "نیز کیراے",
+      "sample_image_path": "ocr/ilocr_cache/samples/IndicSTR12-Urdu_2.jpeg"
+    },
+    {
+      "dataset": "IndicSTR12-Urdu",
+      "language": "Urdu",
+      "script": "Arabic/Persian/Urdu",
+      "modality": "Scene Text",
+      "ground_truth": "لین دین",
+      "sample_image_path": "ocr/ilocr_cache/samples/IndicSTR12-Urdu_3.jpeg"
+    },
+    {
+      "dataset": "Mozhi-Hindi",
+      "language": "Hindi",
+      "script": "Devanagari",
+      "modality": "Printed",
+      "ground_truth": "साधारणतः",
+      "sample_image_path": "ocr/ilocr_cache/samples/Mozhi-Hindi_1.jpeg"
+    },
+    {
+      "dataset": "Mozhi-Hindi",
+      "language": "Hindi",
+      "script": "Devanagari",
+      "modality": "Printed",
+      "ground_truth": "सम्भव",
+      "sample_image_path": "ocr/ilocr_cache/samples/Mozhi-Hindi_2.jpeg"
+    },
+    {
+      "dataset": "Mozhi-Hindi",
+      "language": "Hindi",
+      "script": "Devanagari",
+      "modality": "Printed",
+      "ground_truth": "नहीं",
+      "sample_image_path": "ocr/ilocr_cache/samples/Mozhi-Hindi_3.jpeg"
+    },
+    {
+      "dataset": "IndicSTR12-Hindi",
+      "language": "Hindi",
+      "script": "Devanagari",
+      "modality": "Scene Text",
+      "ground_truth": "मुं.",
+      "sample_image_path": "ocr/ilocr_cache/samples/IndicSTR12-Hindi_1.jpeg"
+    },
+    {
+      "dataset": "IndicSTR12-Hindi",
+      "language": "Hindi",
+      "script": "Devanagari",
+      "modality": "Scene Text",
+      "ground_truth": "म.",
+      "sample_image_path": "ocr/ilocr_cache/samples/IndicSTR12-Hindi_2.jpeg"
+    },
+    {
+      "dataset": "IndicSTR12-Hindi",
+      "language": "Hindi",
+      "script": "Devanagari",
+      "modality": "Scene Text",
+      "ground_truth": "बोमन",
+      "sample_image_path": "ocr/ilocr_cache/samples/IndicSTR12-Hindi_3.jpeg"
+    },
+    {
+      "dataset": "IndicSTR12-Marathi",
+      "language": "Marathi",
+      "script": "Devanagari",
+      "modality": "Scene Text",
+      "ground_truth": "मामी",
+      "sample_image_path": "ocr/ilocr_cache/samples/IndicSTR12-Marathi_1.jpeg"
+    },
+    {
+      "dataset": "IndicSTR12-Marathi",
+      "language": "Marathi",
+      "script": "Devanagari",
+      "modality": "Scene Text",
+      "ground_truth": "रोड",
+      "sample_image_path": "ocr/ilocr_cache/samples/IndicSTR12-Marathi_2.jpeg"
+    },
+    {
+      "dataset": "IndicSTR12-Marathi",
+      "language": "Marathi",
+      "script": "Devanagari",
+      "modality": "Scene Text",
+      "ground_truth": "टर्मिनस",
+      "sample_image_path": "ocr/ilocr_cache/samples/IndicSTR12-Marathi_3.jpeg"
+    },
+    {
+      "dataset": "IndicSTR12-Bengali",
+      "language": "Bengali",
+      "script": "Bengali",
+      "modality": "Scene Text",
+      "ground_truth": "শিলিগুড়ি",
+      "sample_image_path": "ocr/ilocr_cache/samples/IndicSTR12-Bengali_1.jpeg"
+    },
+    {
+      "dataset": "IndicSTR12-Bengali",
+      "language": "Bengali",
+      "script": "Bengali",
+      "modality": "Scene Text",
+      "ground_truth": "মসজিদ",
+      "sample_image_path": "ocr/ilocr_cache/samples/IndicSTR12-Bengali_2.jpeg"
+    },
+    {
+      "dataset": "IndicSTR12-Bengali",
+      "language": "Bengali",
+      "script": "Bengali",
+      "modality": "Scene Text",
+      "ground_truth": "-গোলাপ",
+      "sample_image_path": "ocr/ilocr_cache/samples/IndicSTR12-Bengali_3.jpeg"
+    },
+    {
+      "dataset": "IndicSTR12-Gujarati",
+      "language": "Gujarati",
+      "script": "Gujarati",
+      "modality": "Scene Text",
+      "ground_truth": "પિંડદાન",
+      "sample_image_path": "ocr/ilocr_cache/samples/IndicSTR12-Gujarati_1.jpeg"
+    },
+    {
+      "dataset": "IndicSTR12-Gujarati",
+      "language": "Gujarati",
+      "script": "Gujarati",
+      "modality": "Scene Text",
+      "ground_truth": "કબા",
+      "sample_image_path": "ocr/ilocr_cache/samples/IndicSTR12-Gujarati_2.jpeg"
+    },
+    {
+      "dataset": "IndicSTR12-Gujarati",
+      "language": "Gujarati",
+      "script": "Gujarati",
+      "modality": "Scene Text",
+      "ground_truth": "વર્ષોથી",
+      "sample_image_path": "ocr/ilocr_cache/samples/IndicSTR12-Gujarati_3.jpeg"
+    },
+    {
+      "dataset": "IndicSTR12-Punjabi",
+      "language": "Punjabi",
+      "script": "Gurmukhi",
+      "modality": "Scene Text",
+      "ground_truth": "ਮਲੇਰ",
+      "sample_image_path": "ocr/ilocr_cache/samples/IndicSTR12-Punjabi_1.jpeg"
+    },
+    {
+      "dataset": "IndicSTR12-Punjabi",
+      "language": "Punjabi",
+      "script": "Gurmukhi",
+      "modality": "Scene Text",
+      "ground_truth": "ਕਿਹਾ",
+      "sample_image_path": "ocr/ilocr_cache/samples/IndicSTR12-Punjabi_2.jpeg"
+    },
+    {
+      "dataset": "IndicSTR12-Punjabi",
+      "language": "Punjabi",
+      "script": "Gurmukhi",
+      "modality": "Scene Text",
+      "ground_truth": "ਮਹਿਤਾ",
+      "sample_image_path": "ocr/ilocr_cache/samples/IndicSTR12-Punjabi_3.jpeg"
+    },
+    {
+      "dataset": "IndicSTR12-Kannada",
+      "language": "Kannada",
+      "script": "Kannada",
+      "modality": "Scene Text",
+      "ground_truth": "ಮೆಟ್ರೋ",
+      "sample_image_path": "ocr/ilocr_cache/samples/IndicSTR12-Kannada_1.jpeg"
+    },
+    {
+      "dataset": "IndicSTR12-Kannada",
+      "language": "Kannada",
+      "script": "Kannada",
+      "modality": "Scene Text",
+      "ground_truth": "ಕನ್ನಡ",
+      "sample_image_path": "ocr/ilocr_cache/samples/IndicSTR12-Kannada_2.jpeg"
+    },
+    {
+      "dataset": "IndicSTR12-Kannada",
+      "language": "Kannada",
+      "script": "Kannada",
+      "modality": "Scene Text",
+      "ground_truth": "ಗುಬ್ಬಿ",
+      "sample_image_path": "ocr/ilocr_cache/samples/IndicSTR12-Kannada_3.jpeg"
+    },
+    {
+      "dataset": "IndicSTR12-Tamil",
+      "language": "Tamil",
+      "script": "Tamil",
+      "modality": "Scene Text",
+      "ground_truth": "மிதிவண்டி",
+      "sample_image_path": "ocr/ilocr_cache/samples/IndicSTR12-Tamil_1.jpeg"
+    },
+    {
+      "dataset": "IndicSTR12-Tamil",
+      "language": "Tamil",
+      "script": "Tamil",
+      "modality": "Scene Text",
+      "ground_truth": "வேலை",
+      "sample_image_path": "ocr/ilocr_cache/samples/IndicSTR12-Tamil_2.jpeg"
+    },
+    {
+      "dataset": "IndicSTR12-Tamil",
+      "language": "Tamil",
+      "script": "Tamil",
+      "modality": "Scene Text",
+      "ground_truth": "சாலைகள்",
+      "sample_image_path": "ocr/ilocr_cache/samples/IndicSTR12-Tamil_3.jpeg"
+    },
+    {
+      "dataset": "IndicSTR12-Telugu",
+      "language": "Telugu",
+      "script": "Telugu",
+      "modality": "Scene Text",
+      "ground_truth": "భారతీయ",
+      "sample_image_path": "ocr/ilocr_cache/samples/IndicSTR12-Telugu_1.jpeg"
+    },
+    {
+      "dataset": "IndicSTR12-Telugu",
+      "language": "Telugu",
+      "script": "Telugu",
+      "modality": "Scene Text",
+      "ground_truth": "ప్రపంచస్ధాయి",
+      "sample_image_path": "ocr/ilocr_cache/samples/IndicSTR12-Telugu_2.jpeg"
+    },
+    {
+      "dataset": "IndicSTR12-Telugu",
+      "language": "Telugu",
+      "script": "Telugu",
+      "modality": "Scene Text",
+      "ground_truth": "కవిత్వ",
+      "sample_image_path": "ocr/ilocr_cache/samples/IndicSTR12-Telugu_3.jpeg"
+    }
+  ]
+}

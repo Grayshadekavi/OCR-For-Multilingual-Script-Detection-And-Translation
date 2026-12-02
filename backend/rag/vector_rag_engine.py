@@ -182,7 +182,7 @@ class VectorRAGEngine:
             ref_no_punct = re.sub(r'[,.!?।;:\'\"()\[\]…\.]', '', ref_text).lower().strip()
             seq_ratio = difflib.SequenceMatcher(None, clean_no_gaps, ref_no_punct).ratio()
 
-            if seq_ratio >= 0.25:
+            if seq_ratio >= 0.55 and similarity >= 0.45:
                 matcher = difflib.SequenceMatcher(None, [t.lower().strip("_,.!?[]… ") for t in input_tokens], [t.lower().strip(",.!?[]… ") for t in ref_tokens])
                 for tag, i1, i2, j1, j2 in matcher.get_opcodes():
                     if tag == "equal":
@@ -223,27 +223,8 @@ class VectorRAGEngine:
                             "justification": f"FAISS RAG aligned omitted phrase from corpus '{best_match.get('id')}' (BLEU: {eval_res['bleu_score']}, Cosine: {eval_res['cosine_similarity']})."
                         })
             else:
-                # Semantic contextual gap infill if no direct parallel corpus sentence
-                for t in input_tokens:
-                    if "_" in t or "?" in t or "[" in t:
-                        infill_val = "महान" if any(ord(c) > 0x0900 for c in clean_sentence) else "divine"
-                        reconstructed_tokens.append(infill_val)
-                        eval_res = NLPEvaluationMetrics.compute_full_matrix(infill_val, clean_sentence)
-                        filled_words.append({
-                            "type": "Contextual Infill",
-                            "damaged_slot": t,
-                            "filled_text": infill_val,
-                            "bleu_score": eval_res["bleu_score"],
-                            "cosine_similarity": eval_res["cosine_similarity"],
-                            "rouge_l": eval_res["rouge_l_f1"],
-                            "character_error_rate": eval_res["character_error_rate"],
-                            "rag_source_id": "contextual_synthesis",
-                            "rag_context": clean_sentence,
-                            "sanskrit_translation": "महान् / श्रेष्ठम्",
-                            "justification": f"Semantic contextual infilling (Cosine: {eval_res['cosine_similarity']}, ROUGE-L: {eval_res['rouge_l_f1']})."
-                        })
-                    else:
-                        reconstructed_tokens.append(t)
+                # Out-of-dataset sentence: leave blank slot intact so Hankel fb-DMD resolves it dynamically
+                reconstructed_tokens = input_tokens
         else:
             # Case B: Implicit omission (incomplete sentence with similarity > 0.65 to an existing formula)
             matcher = difflib.SequenceMatcher(None, [t.lower() for t in input_tokens], [t.lower() for t in ref_tokens])

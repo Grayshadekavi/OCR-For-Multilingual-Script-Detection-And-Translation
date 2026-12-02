@@ -389,6 +389,7 @@ BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 SCRAPED_CORPUS_FILE = os.path.join(BASE_DIR, "scraped_corpus.json")
 ANCIENT_CORPUS_FILE = os.path.join(BASE_DIR, "ancient_script_corpus.json")
 SANSKRIT_SHLOKA_FILE = os.path.join(BASE_DIR, "sanskrit_shloka_prose_10k.json")
+ILOCR_INDIC_FILE = os.path.join(BASE_DIR, "ilocr_indic_corpus.json")
 
 def _load_all_corpora():
     existing_ids = {e.get("id") for e in MULTILINGUAL_CORPUS}
@@ -420,7 +421,22 @@ def _load_all_corpora():
         except Exception:
             pass
 
-    # 3. Load dynamic scraped corpus
+    # 3. Load IIIT-H NLTM Indic OCR Dataset Corpus (https://ilocr.iiit.ac.in/dataset/)
+    if os.path.exists(ILOCR_INDIC_FILE):
+        try:
+            with open(ILOCR_INDIC_FILE, "r", encoding="utf-8") as f:
+                entries = json.load(f)
+                if isinstance(entries, list):
+                    for e in entries:
+                        if e.get("id") not in existing_ids:
+                            if "sanskrit" not in e and "native" in e:
+                                e["sanskrit"] = e["native"]
+                            MULTILINGUAL_CORPUS.append(e)
+                            existing_ids.add(e.get("id"))
+        except Exception:
+            pass
+
+    # 4. Load dynamic scraped corpus
     if os.path.exists(SCRAPED_CORPUS_FILE):
         try:
             with open(SCRAPED_CORPUS_FILE, "r", encoding="utf-8") as f:
