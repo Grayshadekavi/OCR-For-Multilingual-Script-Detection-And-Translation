@@ -150,12 +150,14 @@ class DMDMultilingualWordFiller:
         x_next_hankel = np.real(phi @ (eigvals * b))
 
         # Extract the newest block (last `dimension` rows of Hankel state)
-        pred_vec = x_next_hankel[-self.dimension :]
+        pred_vec = np.nan_to_num(x_next_hankel[-self.dimension :], nan=0.0, posinf=0.0, neginf=0.0)
         norm = float(np.linalg.norm(pred_vec))
-        if norm > 1e-9:
+        if np.isfinite(norm) and norm > 1e-9:
             pred_vec = pred_vec / norm
         else:
-            pred_vec = mat[:, -1]
+            fallback = np.nan_to_num(mat[:, -1], nan=0.0, posinf=0.0, neginf=0.0)
+            fnorm = float(np.linalg.norm(fallback))
+            pred_vec = (fallback / fnorm) if (np.isfinite(fnorm) and fnorm > 1e-9) else np.zeros(self.dimension, dtype=np.float64)
 
         eigs_summary = [round(float(abs(ev)), 4) for ev in eigvals[:4]]
         return pred_vec.tolist(), {
@@ -190,9 +192,13 @@ class DMDMultilingualWordFiller:
                     candidates.update(words)
 
         if corpus_entries:
+            sl_low = (source_lang or "").lower()
             for entry in corpus_entries:
-                entry_lang = entry.get("language", "")
-                if source_lang.lower() in entry_lang.lower() or source_lang in ["auto", "Universal", ""]:
+                entry_lang = (entry.get("language", "") or "").lower()
+                if (
+                    source_lang in ["auto", "Universal", ""]
+                    or (entry_lang and (sl_low in entry_lang or entry_lang in sl_low))
+                ):
                     for field in ["native", "roman"]:
                         txt = entry.get(field, "")
                         for tok in txt.split():
@@ -208,7 +214,8 @@ class DMDMultilingualWordFiller:
         if target_script and target_script not in ["Unknown", "auto", ""]:
             script_matched = []
             for w in candidates:
-                det = UniversalScriptDetector.detect_script(w)
+                det_info = UniversalScriptDetector.detect_script(w)
+                det = det_info.get("primary_script", "") if isinstance(det_info, dict) else str(det_info)
                 if det == target_script or (target_script == "Devanagari" and det == "Devanagari"):
                     script_matched.append(w)
             if script_matched:
@@ -284,6 +291,13 @@ class DMDMultilingualWordFiller:
             }
 
         # Build Candidate Matrix C (M x d)
+        # Filter out modern tech/Hindi loanwords when filling Classical Sanskrit unless already in context
+        if "sanskrit" in (resolved_lang or "").lower():
+            modern_loanwords = {"स्कूल", "गूगल", "ट्रांसलेट", "सर्च", "इंटरनेट", "कंप्यूटर", "कम्प्यूटर", "मोबाइल", "वेबसाइट", "सॉफ्टवेयर", "एआई", "मॉडल", "एजेंट", "डाटा", "कोड"}
+            filtered_sanskrit = [w for w in cand_words if w not in modern_loanwords]
+            if filtered_sanskrit:
+                cand_words = filtered_sanskrit
+
         cand_vecs = [self.word_to_vector(w) for w in cand_words]
         if HAS_NUMPY:
             cand_matrix = np.array(cand_vecs, dtype=np.float64)  # (M, d)
@@ -323,7 +337,9 @@ class DMDMultilingualWordFiller:
                 adjacent_words.add(filled_tokens[b_idx + 1].lower().strip(" ,.!?।॥"))
 
             if HAS_NUMPY:
-                sims = cand_matrix @ np.array(fused, dtype=np.float64)
+                c_mat = np.nan_to_num(cand_matrix, nan=0.0, posinf=0.0, neginf=0.0)
+                f_arr = np.nan_to_num(np.array(fused, dtype=np.float64), nan=0.0, posinf=0.0, neginf=0.0)
+                sims = np.einsum("ij,j->i", c_mat, f_arr)
                 scored = []
                 for m_idx, word in enumerate(cand_words):
                     dmd_score = float(sims[m_idx])
@@ -332,7 +348,7 @@ class DMDMultilingualWordFiller:
                         # Orthographic consistency bonus for partially damaged tokens
                         common = sum(1 for ch in stripped_partial if ch in word.lower())
                         ortho_bonus = 0.65 * (common / max(1, len(word)))
-                    repeat_penalty = -0.30 if (not is_partial and word.lower() in adjacent_words) else 0.0
+                    repeat_penalty = -0.55 if (not is_partial and word.lower() in adjacent_words) else 0.0
                     scored.append((dmd_score + ortho_bonus + repeat_penalty, dmd_score, word))
             else:
                 scored = []
@@ -342,7 +358,7 @@ class DMDMultilingualWordFiller:
                     if is_partial and stripped_partial:
                         common = sum(1 for ch in stripped_partial if ch in word.lower())
                         ortho_bonus = 0.65 * (common / max(1, len(word)))
-                    repeat_penalty = -0.30 if (not is_partial and word.lower() in adjacent_words) else 0.0
+                    repeat_penalty = -0.55 if (not is_partial and word.lower() in adjacent_words) else 0.0
                     scored.append((dmd_score + ortho_bonus + repeat_penalty, dmd_score, word))
 
             scored.sort(key=lambda x: -x[0])

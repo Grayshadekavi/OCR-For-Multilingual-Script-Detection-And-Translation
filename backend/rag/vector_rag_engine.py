@@ -27,63 +27,77 @@ class VectorRAGEngine:
         self.corpus_entries: List[Dict[str, Any]] = []
         self.faiss_index = None
         self.vector_store: List[List[float]] = [] # Fallback vector store
+        self.transfer_nlp = None
+        try:
+            from ocr.transfer_learning_models import PretrainedMultilingualNLPTransfer
+            self.transfer_nlp = PretrainedMultilingualNLPTransfer(allow_download=False)
+        except Exception:
+            self.transfer_nlp = None
         
         # Build index on initialization
         self.rebuild_index()
 
-    def _text_to_vector(self, text: str) -> List[float]:
-        """
-        Converts any sentence or phrase (native script or Roman script)
-        into a normalized dense embedding vector of dimension self.dimension.
-        Uses character n-grams and phonetic subwords to handle both Latin & Indic scripts.
-        """
+    def _hash_text_to_vector(self, text: str) -> List[float]:
+        """Deterministic 256-dim word & subword n-gram embedding."""
         clean = text.lower().strip()
         vec = [0.0] * self.dimension
-
         if not clean:
             return vec
-
         strip_chars = ',.!?।;:"\'()[]{}…'
         tokens = [t.strip(strip_chars) for t in clean.split() if t.strip(strip_chars)]
         for token in tokens:
-            # Word level hash
-            h_word = abs(hash(token)) % self.dimension
-            vec[h_word] += 2.0
-
-            # Character 2-gram and 3-gram hashes within token
+            vec[abs(hash(token)) % self.dimension] += 2.0
             for n in [2, 3]:
                 for i in range(len(token) - n + 1):
-                    sub = token[i:i+n]
-                    h_sub = abs(hash(sub)) % self.dimension
-                    vec[h_sub] += 1.0
-
-        # Cross-token character 2-grams and 3-grams
+                    vec[abs(hash(token[i:i+n])) % self.dimension] += 1.0
         for n in [2, 3]:
             for i in range(len(clean) - n + 1):
-                sub = clean[i:i+n]
-                h_sub = abs(hash(sub)) % self.dimension
-                vec[h_sub] += 0.5
-
-        # L2 Normalization so dot-product equals cosine similarity
+                vec[abs(hash(clean[i:i+n])) % self.dimension] += 0.5
         norm = math.sqrt(sum(v * v for v in vec))
-        if norm > 1e-9:
-            vec = [v / norm for v in vec]
+        return [v / norm for v in vec] if norm > 1e-9 else vec
 
-        return vec
+    def _text_to_vector(self, text: str) -> List[float]:
+        """
+        Converts any sentence/phrase into a normalized 256-dim embedding vector.
+        Blends transfer-learned MiniLM cross-script adapter vectors (when trained)
+        with subword character n-grams for exact + semantic recall across all scripts.
+        """
+        hash_vec = self._hash_text_to_vector(text)
+        if self.transfer_nlp is not None and getattr(self.transfer_nlp, "loaded", False):
+            nlp_vec = self.transfer_nlp.encode_single(text)
+            if nlp_vec and len(nlp_vec) == self.dimension:
+                blended = [0.35 * nv + 0.65 * hv for nv, hv in zip(nlp_vec, hash_vec)]
+                norm = math.sqrt(sum(v * v for v in blended))
+                if norm > 1e-9:
+                    return [v / norm for v in blended]
+        return hash_vec
 
     def rebuild_index(self):
         """
         Populates the vector database from the parallel corpora.
-        Uses FAISS IndexFlatIP if faiss is available, else native vector store.
+        Uses batched MiniLM Transfer Adapter + FAISS IndexFlatIP if available.
         """
         self.corpus_entries = get_corpus()
         self.vector_store = []
 
+        combined_texts = [
+            f"{entry.get('native', '')} {entry.get('roman', '')} {entry.get('english', '')}"
+            for entry in self.corpus_entries
+        ]
+        nlp_batch = None
+        if self.transfer_nlp is not None and getattr(self.transfer_nlp, "loaded", False) and combined_texts:
+            nlp_batch = self.transfer_nlp.encode_batch(combined_texts, batch_size=64)
+
         all_vectors = []
-        for entry in self.corpus_entries:
-            # Combine native text, Romanized transliteration, and English for dense semantic coverage
-            combined_text = f"{entry.get('native', '')} {entry.get('roman', '')} {entry.get('english', '')}"
-            vec = self._text_to_vector(combined_text)
+        for idx, combined_text in enumerate(combined_texts):
+            hash_vec = self._hash_text_to_vector(combined_text)
+            if nlp_batch is not None and idx < len(nlp_batch):
+                nlp_vec = nlp_batch[idx]
+                blended = [0.35 * nv + 0.65 * hv for nv, hv in zip(nlp_vec, hash_vec)]
+                norm = math.sqrt(sum(v * v for v in blended))
+                vec = [v / norm for v in blended] if norm > 1e-9 else hash_vec
+            else:
+                vec = hash_vec
             self.vector_store.append(vec)
             all_vectors.append(vec)
 
@@ -145,7 +159,10 @@ class VectorRAGEngine:
         infills the missing word/phrase, and returns confidence scores.
         """
         clean_sentence = sentence.strip()
-        has_explicit_gap = any(m in clean_sentence for m in ["___", "[___]", "[...]", "[…]", "…", "[missing]", " ? ", "...", "[ … ]"])
+        has_explicit_gap = bool(
+            re.search(r'(?:^|\s)(?:_+|\[gap\]|\[blank\]|\[…\]|\[\.\.\.\]|\[\s*…\s*\]|\[missing\]|\?+|…)(?:\s|$)', clean_sentence, re.IGNORECASE)
+            or any(m in clean_sentence for m in ["___", "[___]", "[...]", "[…]", "…", "[missing]", "...", "[ … ]"])
+        )
 
         # 1. FAISS Semantic Search
         # Strip gap markers for query vectorization
@@ -162,6 +179,21 @@ class VectorRAGEngine:
 
         best_match = rag_matches[0]
         similarity = best_match.get("similarity_score", 0.85)
+        if similarity < 0.42:
+            no_match = {
+                "id": "NONE (Out-of-Corpus)",
+                "category": "Out-of-Corpus Direct Analysis (Below Relevance Threshold)",
+                "similarity_score": similarity,
+                "vector_backend": best_match.get("vector_backend", "FAISS (IndexFlatIP)"),
+            }
+            return {
+                "has_missing_words": False,
+                "reconstructed_sentence": sentence,
+                "filled_words": [],
+                "top_rag_match": no_match,
+                "all_rag_matches": [],
+                "rag_backend": no_match["vector_backend"],
+            }
 
         # Determine reference text based on Roman vs Native script
         is_roman = all(ord(c) < 128 for c in search_query if c.isalpha())

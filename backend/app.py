@@ -52,8 +52,9 @@ class PipelineRequest(BaseModel):
     input_text: str
     image_b64: Optional[str] = None
     target_language: str = "Sanskrit"
+    reference_text: Optional[str] = None
 
-def run_end_to_end_pipeline(source_lang: str, text: str, image_b64: Optional[str] = None) -> dict:
+def run_end_to_end_pipeline(source_lang: str, text: str, image_b64: Optional[str] = None, reference_text: Optional[str] = None) -> dict:
     """
     Orchestrates the 3 Agents sequentially under the Self-Healing Pipeline.
     """
@@ -84,7 +85,8 @@ def run_end_to_end_pipeline(source_lang: str, text: str, image_b64: Optional[str
             "transcribed_text": step1_data["raw_transcribed_text"],
             "gap_analysis": step2_data,
             "source_lang": resolved_lang,
-            "style_profile": style_profile
+            "style_profile": style_profile,
+            "reference_text": reference_text
         })
         if not step3_res["success"]:
             raise RuntimeError(f"Agent 3 failed: {step3_res.get('error')}")
@@ -210,7 +212,8 @@ if app:
         res = run_end_to_end_pipeline(
             source_lang=sanitized["source_language"],
             text=sanitized["input_text"],
-            image_b64=sanitized["image_b64"]
+            image_b64=sanitized["image_b64"],
+            reference_text=sanitized.get("reference_text")
         )
         if not res["success"]:
             traffic_controller.record_circuit_outcome("pipeline", success=False)

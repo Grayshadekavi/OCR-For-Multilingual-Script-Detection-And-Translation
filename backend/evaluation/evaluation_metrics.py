@@ -40,8 +40,9 @@ class NLPEvaluationMetrics:
         else:
             bp = math.exp(1.0 - (float(r) / float(c))) if c > 0 else 0.0
 
+        eff_max_n = max(1, min(max_n, c, r))
         precisions = []
-        for n in range(1, max_n + 1):
+        for n in range(1, eff_max_n + 1):
             hyp_ngrams = cls._get_ngrams(hyp_tokens, n)
             ref_ngrams = cls._get_ngrams(ref_tokens, n)
 
@@ -54,7 +55,7 @@ class NLPEvaluationMetrics:
             pn = float(clipped_hits) / float(total_hyp_ngrams)
             precisions.append(pn)
 
-        # Cumulative BLEU (geometric mean of precisions * BP)
+        # Cumulative BLEU (geometric mean over eff_max_n n-grams * BP)
         # Smooth with epsilon to avoid log(0)
         smoothed_pn = [max(p, 1e-4) for p in precisions]
         log_avg = sum(math.log(p) for p in smoothed_pn) / len(smoothed_pn)
@@ -64,7 +65,7 @@ class NLPEvaluationMetrics:
         return {
             "bleu_1": round(precisions[0], 4),
             "bleu_2": round(precisions[1] if len(precisions) > 1 else precisions[0], 4),
-            "bleu_4": round(precisions[3] if len(precisions) > 3 else precisions[0], 4),
+            "bleu_4": round(precisions[3] if len(precisions) > 3 else precisions[-1], 4),
             "cumulative_bleu": round(min(1.0, max(0.0, cumulative_bleu)), 4),
             "brevity_penalty": round(bp, 4)
         }

@@ -79,7 +79,8 @@ class EpigraphMCPServer:
                     transcribed_text=arguments.get("transcribed_text", ""),
                     gap_analysis=arguments.get("gap_analysis", {}),
                     source_lang=arguments.get("source_lang", "Awadhi"),
-                    style_profile=arguments.get("style_profile")
+                    style_profile=arguments.get("style_profile"),
+                    reference_text=arguments.get("reference_text")
                 )
             else:
                 raise ValueError(f"Unknown MCP tool: {tool_name}")

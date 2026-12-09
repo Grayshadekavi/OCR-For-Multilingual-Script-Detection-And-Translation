@@ -423,6 +423,7 @@
                 </div>
 
                 <textarea id="inputText" placeholder="Enter ANY script or language (e.g. 'गूगल ट्रांसलेट', 'भारत एक ___ देश है', 'வணக்கம் ___', 'satyameva ___')...">गूगल ट्रांसलेट</textarea>
+                <input id="referenceText" type="text" placeholder="Optional Ground-Truth Reference (for independent BLEU/ROUGE/CER validation, e.g. 'भारत एक महान देश है')..." style="width: 100%; background-color: #0f1320; color: #cbd5e1; border: 1px solid #263147; border-radius: 6px; padding: 7px 10px; font-size: 12px; outline: none;" />
 
                 <div class="btn-group">
                     <button class="btn-primary" id="runBtn" onclick="runPipeline()">▶ Run 3-Agent Revival</button>
@@ -971,7 +972,8 @@
                         source_language: lang,
                         input_text: text,
                         image_b64: uploadedImageB64,
-                        target_language: "Sanskrit"
+                        target_language: "Sanskrit",
+                        reference_text: (document.getElementById("referenceText")?.value || "").trim() || null
                     })
                 });
 

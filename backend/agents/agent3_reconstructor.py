@@ -228,7 +228,13 @@ class ReconstructorAgent:
             "रामचंद्र": {"sanskrit": "रामचन्द्रः", "meaning": "Rama, luminous like the gentle moon", "root": "रम् + चन्द्र"},
             "भजु": {"sanskrit": "भजस्व", "meaning": "Meditate upon / revere", "root": "भज् (to serve/adore)"},
             "जय": {"sanskrit": "जयः / जयतु", "meaning": "Victory / triumph", "root": "जि (to conquer)"},
+            "श्री": {"sanskrit": "श्रीः", "meaning": "Auspiciousness / reverence / prosperity", "root": "श्रि"},
             "हनुमान": {"sanskrit": "हनुमान्", "meaning": "The heroic devotee Hanuman", "root": "हनु"},
+            "साधारणत": {"sanskrit": "साधारणतः", "meaning": "Generally, ordinarily, commonly", "root": "स + आधार + तसि"},
+            "साधारणतः": {"sanskrit": "साधारणतः", "meaning": "Generally, ordinarily, commonly", "root": "स + आधार + तसि"},
+            "महान": {"sanskrit": "महान्", "meaning": "Great, noble", "root": "मह्"},
+            "विविधतापूर्ण": {"sanskrit": "विविधतापूर्णम्", "meaning": "Full of diversity / varied", "root": "वि + विध + पूर्ण"},
+            "सफल": {"sanskrit": "सफलम्", "meaning": "Successful / fruitful", "root": "स + फल"},
 
             # --- Sanskrit Roman (IAST) Core Concordances ---
             "satyameva": {"sanskrit": "सत्यमेव", "meaning": "Truth alone", "root": "सत् + एव"},
@@ -311,8 +317,8 @@ class ReconstructorAgent:
 
         return {
             "sanskrit": f"{dev_translit} ({clean})",
-            "meaning": f"Contextual semantic token: '{clean}'",
-            "root": "ध्वनि-अनुरूप-संस्कृत-संज्ञा"
+            "meaning": f"Out-of-vocabulary token '{clean}' (phonetic Devanagari transliteration only — not semantically verified)",
+            "root": "अज्ञात-पदम् (ध्वनि-लिप्यन्तरणम्)"
         }
 
     def _synthesize_compound_meaning(self, reconstructed_text: str) -> Optional[str]:
@@ -329,9 +335,12 @@ class ReconstructorAgent:
         if ("सत्य" in lower or "satya" in lower) and ("धर्म" in lower or "dharma" in lower):
             return "सत्यं धर्मः च विजयते ।"
 
+        if "जय" in lower and "राम" in lower:
+            return "श्रीरामस्य जयः भवतु ।"
+
         return None
 
-    def reconstruct_and_translate(self, transcribed_text: str, gap_analysis: Dict[str, Any], source_lang: str, style_profile: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+    def reconstruct_and_translate(self, transcribed_text: str, gap_analysis: Dict[str, Any], source_lang: str, style_profile: Optional[Dict[str, Any]] = None, reference_text: Optional[str] = None) -> Dict[str, Any]:
         """
         Universal Reconstructor and Sanskrit Concordance Generator for ANY language or script.
         """
@@ -434,6 +443,10 @@ class ReconstructorAgent:
         # Detect script and language
         det = UniversalScriptDetector.detect_language(reconstructed_text, hint_lang=source_lang)
 
+        # Normalize ASCII colon ':' immediately following Devanagari characters (e.g., 'साधारणत:' -> 'साधारणतः')
+        if reconstructed_text:
+            reconstructed_text = re.sub(r'([\u0900-\u097F]):', r'\1ः', reconstructed_text)
+
         # Stage 3: Universal Bidirectional Sanskrit Concordance
         compound_sanskrit = self._synthesize_compound_meaning(reconstructed_text)
 
@@ -491,19 +504,37 @@ class ReconstructorAgent:
                 best_ref = cf
         has_corpus_fill = any("FAISS" in str(item.get("position", "")) or "RAG" in str(item.get("linguistic_justification", "")) for item in reconstruction_log)
 
-        if best_ref and ((rag_sim >= 0.58 and best_seq >= 0.45) or (has_corpus_fill and best_seq >= 0.35)):
+        if reference_text and reference_text.strip():
+            ref_corpus_text = reference_text.strip()
+            reference_mode = "Independent Ground-Truth Reference"
+            ground_truth_validated = True
+        elif best_ref and ((rag_sim >= 0.58 and best_seq >= 0.45) or (has_corpus_fill and best_seq >= 0.35)):
             ref_corpus_text = best_ref
             reference_mode = f"Parallel Corpus Reference (Match ID: {top_rag.get('id', 'corpus')})"
+            ground_truth_validated = True
         else:
-            # Out-of-dataset / unseen sentence or OCR image: compare against clean source context (markers stripped)
+            # Out-of-dataset / unseen sentence or OCR image: input self-preservation check only
             clean_source_ref = re.sub(r'(\[gap\]|\[blank\]|\[…\]|\[\.\.\.\]|_+|\?+|\.\.\.|…)', ' ', transcribed_text or reconstructed_text)
             clean_source_ref = re.sub(r'\s+', ' ', clean_source_ref).strip() or reconstructed_text
             ref_corpus_text = clean_source_ref
-            reference_mode = "Dynamic Out-of-Dataset Source & Restoration Fidelity"
+            reference_mode = "Self-Preservation Check Only (No External Ground Truth Provided)"
+            ground_truth_validated = False
 
         overall_nlp_matrix = NLPEvaluationMetrics.compute_full_matrix(reconstructed_text, ref_corpus_text)
-        known_hits = sum(1 for m in detailed_word_meanings if not str(m.get("root_etymology", "")).startswith("ध्वनि-"))
+        known_hits = sum(
+            1 for m in detailed_word_meanings
+            if not (str(m.get("root_etymology", "")).startswith("ध्वनि-") or str(m.get("root_etymology", "")).startswith("अज्ञात-"))
+        )
         glossary_coverage = round(known_hits / max(1, len(detailed_word_meanings)), 4)
+
+        if compound_sanskrit or (rag_sanskrit_suggestion and has_corpus_fill):
+            translation_mode = "Semantic Corpus / Compound Sanskrit Translation"
+        elif glossary_coverage >= 0.75:
+            translation_mode = "Verified Lexicon Sanskrit Translation"
+        elif glossary_coverage > 0.0:
+            translation_mode = "Partial Lexicon + Transliteration Hybrid"
+        else:
+            translation_mode = "Phonetic Transliteration Only (Out-of-Vocabulary Input)"
 
         # Skip empty Sanskrit tokens from omitted English articles (e.g. "the") cleanly
         sanskrit_clean_tokens = [w for w in sanskrit_words if w]
@@ -535,10 +566,11 @@ class ReconstructorAgent:
 
         final_report = {
             "title": "UNIVERSAL MULTILINGUAL & CROSS-SCRIPT SANSKRIT CONCORDANCE REPORT",
-            "source_language": source_lang if source_lang not in ["auto", "Universal", ""] else det["detected_language"],
+            "source_language": det["detected_language"] if source_lang in ["auto", "Universal", ""] else source_lang,
             "detected_script": det["detected_script"],
             "detected_language": det["detected_language"],
             "target_language": "Sanskrit (संस्कृतम्) [Bidirectional]",
+            "translation_mode": translation_mode,
             "input_damaged_script": transcribed_text,
             "reconstructed_clean_script": reconstructed_text,
             "sanskrit_translation": sanskrit_sentence,
@@ -551,6 +583,7 @@ class ReconstructorAgent:
                 "word_error_rate": overall_nlp_matrix["word_error_rate"],
                 "composite_quality_score": overall_nlp_matrix["composite_quality_score"],
                 "sanskrit_glossary_coverage": glossary_coverage,
+                "ground_truth_validated": ground_truth_validated,
                 "reference_mode": reference_mode
             },
             "rag_retrieval_metadata": {

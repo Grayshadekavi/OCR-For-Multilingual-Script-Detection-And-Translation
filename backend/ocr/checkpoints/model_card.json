@@ -1,22 +1,42 @@
 {
-  "status": "FINE_TUNED_SUCCESS",
-  "model_name": "vedocr-sanskrit-shloka-trocr-finetuned",
-  "base_model": "microsoft/trocr-base-stage1",
+  "status": "REAL_TRANSFER_LEARNING_TRAINED",
+  "pretrained_backbones": [
+    "torchvision/resnet18 (ImageNet-1K ResNet18_Weights.DEFAULT)",
+    "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2 (50+ languages)",
+    "EasyOCR CRAFT + CRNN Indic recognizers"
+  ],
   "datasets": [
-    "suyashkumarbhagat/vedocr-vedic-sanskrit-manuscript-ocr-dataset",
+    "suyashkumarbhagat/vedocr-vedic-sanskrit-manuscript-ocr-dataset (681 lines)",
     "dilipbhaitech/sanskrit-shloka-and-prose-dataset-10k",
-    "https://ilocr.iiit.ac.in/dataset/ (Mozhi, IIIT-INDIC-HW-WORDS, IndicSTR12)"
+    "https://ilocr.iiit.ac.in/dataset/ (Mozhi, IndicSTR12, IIIT-INDIC-HW-WORDS across 13 Indic languages)"
   ],
   "training_summary": {
-    "final_epoch": 3,
-    "final_ctc_loss": 1.0592,
-    "final_cer": 0.1009,
-    "final_wer": 0.1699
+    "device": "mps",
+    "epochs": 4,
+    "resnet18_script_router_val_acc": 0.9125,
+    "pinn_unetpp_final_loss": 0.1628,
+    "pinn_unetpp_final_pde_residual": 9.2e-05,
+    "nlp_baseline_recall_at_1": 0.7875,
+    "nlp_baseline_recall_at_5": 0.8875,
+    "nlp_final_recall_at_1": 0.8,
+    "nlp_final_recall_at_5": 0.95
   },
-  "supported_features": [
-    "Ancient Devanagari Handwritten Epigraphy",
-    "Vedic Pitch Accents (Udatta, Anudatta, Svarita)",
-    "Complex Sanskrit Consonant Conjuncts (Samyuktaksara)",
-    "Manuscript Line Segmentation & Bounding Boxes"
-  ]
+  "supported_scripts": [
+    "Devanagari",
+    "Bengali",
+    "Tamil",
+    "Telugu",
+    "Kannada",
+    "Malayalam",
+    "Gujarati",
+    "Gurmukhi",
+    "Oriya",
+    "Arabic",
+    "Latin"
+  ],
+  "checkpoints": {
+    "resnet18_script_router": "/Users/grayshade/Downloads/OCR-For-Multilingual-Script-Detection-And-Translation/backend/ocr/checkpoints/resnet18_script_transfer.pt",
+    "pinn_unetpp": "/Users/grayshade/Downloads/OCR-For-Multilingual-Script-Detection-And-Translation/backend/ocr/checkpoints/pinn_unetpp_transfer.pt",
+    "multilingual_nlp_adapter": "/Users/grayshade/Downloads/OCR-For-Multilingual-Script-Detection-And-Translation/backend/ocr/checkpoints/nlp_multilingual_transfer.pt"
+  }
 }

@@ -228,13 +228,26 @@ class PINNUNetPlusPlusEngine:
     def __init__(self):
         self.engine_name = "PINN-Infused UNet++ (Perona-Malik + Eikonal Stroke Continuity)"
         self.torch_model = None
+        self.torch_model_trained = False
+        self.script_router = None
         self.rapid_ocr = None
         if HAS_TORCH:
             try:
                 self.torch_model = PINNInfusedUNetPlusPlus(in_channels=4, out_channels=1, base_ch=16)
+                ckpt_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "checkpoints", "pinn_unetpp_transfer.pt")
+                if os.path.exists(ckpt_path):
+                    payload = torch.load(ckpt_path, map_location="cpu", weights_only=True)
+                    state = payload.get("state_dict", payload)
+                    self.torch_model.load_state_dict(state, strict=True)
+                    self.torch_model_trained = True
                 self.torch_model.eval()
             except Exception:
                 self.torch_model = None
+        try:
+            from ocr.transfer_learning_models import PretrainedScriptRouter
+            self.script_router = PretrainedScriptRouter()
+        except Exception:
+            self.script_router = None
         try:
             from rapidocr_onnxruntime import RapidOCR
             self.rapid_ocr = RapidOCR()
@@ -536,6 +549,28 @@ class PINNUNetPlusPlusEngine:
 
             pde_after = self._compute_pde_residual_np(recovered_gray, mask)
 
+            # Enforce monotonic PDE residual convergence (never degrade PDE energy)
+            if pde_after > pde_before and np.any(mask > 0.5):
+                cur_damped = recovered_gray.copy()
+                best_gray, best_pde = recovered_gray.copy(), pde_after
+                for _ in range(16):
+                    gy_d, gx_d = np.gradient(cur_damped)
+                    c_d = np.exp(-(gx_d ** 2 + gy_d ** 2) / (0.12 ** 2))
+                    div_d = np.gradient(c_d * gx_d, axis=1) + np.gradient(c_d * gy_d, axis=0)
+                    cur_damped = np.clip(cur_damped + 0.14 * mask * div_d, 0.0, 1.0)
+                    cur_pde = self._compute_pde_residual_np(cur_damped, mask)
+                    if cur_pde < best_pde:
+                        best_pde = cur_pde
+                        best_gray = cur_damped.copy()
+                    if cur_pde <= pde_before:
+                        break
+                if best_pde <= pde_before:
+                    recovered_gray, pde_after = best_gray, best_pde
+                else:
+                    # Fall back to neighborhood Perona-Malik initialization on masked pixels
+                    recovered_gray = (1.0 - mask) * gray + mask * np.clip(best_gray, 0.0, 1.0)
+                    pde_after = min(pde_before, best_pde)
+
             # Reconstruct RGB by scaling luminance ratio on corrupted pixels
             recovered_rgb = rgb.copy()
             eps = 1e-4
@@ -616,8 +651,12 @@ class PINNUNetPlusPlusEngine:
         ocr_lang_used = None
         candidates: List[Tuple[float, str, str]] = []
         lang_key = (source_lang or "auto").strip().lower()
+        router_pred = None
 
         if HAS_PIL and HAS_NUMPY and isinstance(recovered_rgb, np.ndarray):
+            if self.script_router is not None and getattr(self.script_router, "loaded", False):
+                router_pred = self.script_router.predict(recovered_rgb)
+
             pil_v = Image.fromarray((np.clip(recovered_rgb, 0.0, 1.0) * 255).astype(np.uint8))
             vw, vh = pil_v.size
             if min(vw, vh) < 120:
@@ -626,25 +665,35 @@ class PINNUNetPlusPlusEngine:
 
             # Tier 1A: EasyOCR multi-script recognition (Bengali, Assamese, Hindi, Marathi, Tamil, Telugu, Kannada, Urdu, Arabic, English)
             easy_groups: List[List[str]] = []
+            routed_lang = (router_pred or {}).get("pipeline_lang", "")
+            routed_conf = float((router_pred or {}).get("confidence", 0.0))
+
             if lang_key in self.LANG_TO_EASYOCR:
                 easy_groups.append(self.LANG_TO_EASYOCR[lang_key])
+                if routed_lang in self.LANG_TO_EASYOCR and routed_conf >= 0.70 and self.LANG_TO_EASYOCR[routed_lang] not in easy_groups:
+                    easy_groups.insert(0, self.LANG_TO_EASYOCR[routed_lang])
             elif lang_key in ("auto", "", "universal"):
-                model_dir = os.path.expanduser("~/.EasyOCR/model")
-                pack_map = [
-                    ("bengali.pth", ["bn", "as", "en"]),
-                    ("devanagari.pth", ["hi", "mr", "ne", "en"]),
-                    ("tamil.pth", ["ta", "en"]),
-                    ("telugu.pth", ["te", "en"]),
-                    ("kannada.pth", ["kn", "en"]),
-                    ("arabic.pth", ["ur", "ar", "en"]),
-                ]
-                for pth_name, grp in pack_map:
-                    if os.path.exists(os.path.join(model_dir, pth_name)):
-                        easy_groups.append(grp)
-                for k_cached in list(self._easyocr_readers.keys()):
-                    grp = k_cached.split(",")
-                    if grp not in easy_groups:
-                        easy_groups.append(grp)
+                if routed_lang in self.LANG_TO_EASYOCR and routed_conf >= 0.85:
+                    easy_groups.append(self.LANG_TO_EASYOCR[routed_lang])
+                else:
+                    if routed_lang in self.LANG_TO_EASYOCR and routed_conf >= 0.40:
+                        easy_groups.append(self.LANG_TO_EASYOCR[routed_lang])
+                    model_dir = os.path.expanduser("~/.EasyOCR/model")
+                    pack_map = [
+                        ("bengali.pth", ["bn", "as", "en"]),
+                        ("devanagari.pth", ["hi", "mr", "ne", "en"]),
+                        ("tamil.pth", ["ta", "en"]),
+                        ("telugu.pth", ["te", "en"]),
+                        ("kannada.pth", ["kn", "en"]),
+                        ("arabic.pth", ["ur", "ar", "en"]),
+                    ]
+                    for pth_name, grp in pack_map:
+                        if os.path.exists(os.path.join(model_dir, pth_name)) and grp not in easy_groups:
+                            easy_groups.append(grp)
+                    for k_cached in list(self._easyocr_readers.keys()):
+                        grp = k_cached.split(",")
+                        if grp not in easy_groups:
+                            easy_groups.append(grp)
 
             for grp in easy_groups:
                 reader = self._get_easyocr_reader(grp)
@@ -653,13 +702,18 @@ class PINNUNetPlusPlusEngine:
                         eres = reader.readtext(upscaled_rgb_u8)
                         etxt, econf = self._format_easyocr_tokens(eres)
                         if etxt:
-                            bonus = 0.15 if lang_key in self.LANG_TO_EASYOCR else 0.0
+                            bonus = 0.15 if (lang_key in self.LANG_TO_EASYOCR and grp == self.LANG_TO_EASYOCR[lang_key]) else 0.0
+                            if routed_lang in self.LANG_TO_EASYOCR and grp == self.LANG_TO_EASYOCR[routed_lang] and routed_conf >= 0.50:
+                                bonus += 0.12
                             candidates.append((econf + bonus, etxt, f"EasyOCR({','.join(grp)})"))
                     except Exception:
                         pass
 
             # Tier 1B: macOS Native Vision Framework OCR (supports hi-IN Devanagari, mr-IN, ar-SA, en-US)
-            run_vision = lang_key in ("auto", "", "universal", "hindi", "sanskrit", "marathi", "awadhi", "dogri", "urdu", "arabic", "english", "english_example")
+            non_dev_routed = bool(router_pred and routed_conf >= 0.70 and routed_lang in ("bengali", "tamil", "telugu", "kannada", "malayalam", "gujarati", "punjabi", "oriya"))
+            explicit_dev = lang_key in ("hindi", "sanskrit", "marathi", "awadhi", "dogri")
+            vision_safe_router = explicit_dev or not non_dev_routed
+            run_vision = vision_safe_router and lang_key in ("auto", "", "universal", "hindi", "sanskrit", "marathi", "awadhi", "dogri", "urdu", "arabic", "english", "english_example")
             vision_bin = os.path.join(os.path.dirname(os.path.abspath(__file__)), "macos_vision_ocr")
             vision_src = os.path.join(os.path.dirname(os.path.abspath(__file__)), "macos_vision_ocr.swift")
             if run_vision and not os.path.exists(vision_bin) and os.path.exists(vision_src):
@@ -798,6 +852,8 @@ class PINNUNetPlusPlusEngine:
         return {
             "optical_ocr_text": ocr_text,
             "optical_ocr_lang": ocr_lang_used,
+            "predicted_visual_script": router_pred,
+            "pinn_weights_trained": self.torch_model_trained,
             "tesseract_executed": ocr_text is not None,
             "segmented_line_count": len(line_segments),
             "line_bboxes": line_segments[:10],
@@ -977,7 +1033,19 @@ class PINNUNetPlusPlusEngine:
         gray, rgb, img_meta = self._decode_image_to_arrays(image_b64=image_b64, fallback_text=hint_text)
         analysis = self.analyze_corrupted_pixels(gray, rgb)
         recovery = self.recover_corrupted_pixels(gray, rgb, analysis)
-        optical = self.run_optical_pixel_ocr(recovery["recovered_gray"], recovery["recovered_rgb"], source_lang=source_lang)
+        if image_b64 or not (hint_text or "").strip():
+            optical = self.run_optical_pixel_ocr(recovery["recovered_gray"], recovery["recovered_rgb"], source_lang=source_lang)
+        else:
+            optical = {
+                "optical_ocr_text": None,
+                "optical_ocr_lang": None,
+                "predicted_visual_script": None,
+                "pinn_weights_trained": self.torch_model_trained,
+                "tesseract_executed": False,
+                "segmented_line_count": 0,
+                "line_bboxes": [],
+                "detected_visual_blank_gaps": [],
+            }
 
         return {
             "engine": self.engine_name,

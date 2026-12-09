@@ -366,9 +366,15 @@ class WebsiteSelfHealer:
         if not isinstance(target_lang, str) or not target_lang.strip():
             target_lang = "Sanskrit"
 
+        raw_ref = raw_data.get("reference_text")
+        cleaned_ref = None
+        if isinstance(raw_ref, str) and raw_ref.strip():
+            cleaned_ref = re.sub(r"[\x00-\x08\x0b\x0c\x0e-\x1f]", "", raw_ref).strip()[:cls.MAX_TEXT_LEN]
+
         return {
             "source_language": src_lang,
             "input_text": cleaned_text,
             "image_b64": img_b64,
             "target_language": target_lang,
+            "reference_text": cleaned_ref,
         }, actions

@@ -72,17 +72,25 @@ class UniversalScriptDetector:
         detected_lang = "Universal"
         
         if script == "Devanagari":
-            # Check markers for Hindi vs Sanskrit vs Awadhi vs Marathi
-            if any(w in lower for w in ["है", "हैं", "था", "थी", "का", "की", "के", "में", "से", "को", "पर", "नहीं", "गूगल", "ट्रांसलेट"]):
-                detected_lang = "Hindi (हिन्दी)"
-            elif any(ch in text for ch in ["ः", "्", "म्", "त्वम्", "अहम्", "अस्ति", "सत्यम्", "धर्मः"]):
+            has_vedic_accent = any(ch in text for ch in ["॒", "॑", "᳚"])
+            sanskrit_markers = ["ः", "्", "म्", "त्वम्", "अहम्", "अस्ति", "सत्यम्", "धर्मः", "जयते", "नानृतम्", "कर्मण्येवाधिकारस्ते", "विद्या", "ददाति", "विनयम्", "सन्ति", "नमः"]
+            hindi_markers = ["है", "हैं", "था", "थी", "थे", "का", "की", "के", "में", "से", "को", "पर", "नहीं", "गूगल", "ट्रांसलेट", "साधारणत", "साधारणतः", "महान", "देश", "मित्र", "अच्छा", "मेरा", "हमारा", "भारत", "एक", "बहुत", "जय", "श्री", "राम"]
+            marathi_markers = ["आहे", "नाही", "तुम्ही", "माझा", "उद्यानात", "आपण", "मराठी"]
+            awadhi_markers = ["कहि", "बचन", "सुहाई", "सियावर", "रामचंद्र", "भजु", "अजिर", "दीनदयाल", "मंगल"]
+            dogri_markers = ["मिगी", "आक्खेया", "तुंदा", "चंगा", "किदां"]
+
+            if has_vedic_accent or (any(ch in text for ch in sanskrit_markers) and not any(w in lower for w in ["है", "हैं", "था", "थी", "में", "महान", "साधारणत", "जय श्री"])):
                 detected_lang = "Classical Sanskrit (संस्कृतम्)"
-            elif any(w in lower for w in ["कहि", "बचन", "सुहाई", "सियावर", "रामचंद्र", "भजु", "अजिर", "दीनदयाल"]):
+            elif any(w in lower for w in marathi_markers):
+                detected_lang = "Marathi (मराठी)"
+            elif any(w in lower for w in awadhi_markers):
                 detected_lang = "Awadhi (अवधी)"
-            elif any(w in lower for w in ["मिगी", "आक्खेया", "तुंदा", "चंगा", "किदां"]):
+            elif any(w in lower for w in dogri_markers):
                 detected_lang = "Dogri (डोगरी)"
+            elif any(w in lower for w in hindi_markers):
+                detected_lang = "Hindi (हिन्दी)"
             else:
-                detected_lang = "Devanagari Script (Hindi/Sanskrit/Awadhi)"
+                detected_lang = "Hindi / Devanagari Vernacular"
 
         elif script == "Tamil":
             detected_lang = "Tamil (தமிழ்)"
